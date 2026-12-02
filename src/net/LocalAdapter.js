@@ -29,12 +29,12 @@ export class LocalAdapter extends NetworkAdapter {
       const ev = b.update(dt);
       if (ev.say) this.emit('chat', { id: b.id, name: b.name, scene: b.scene, text: ev.say, time: Date.now() });
       if (ev.emote) this.emit('emote', { id: b.id, emote: ev.emote });
-      if (ev.moved) this.emit('state', { id: b.id, scene: b.scene, x: b.x, y: b.y, face: b.face, moving: false, snap: true });
+      if (ev.moved) this.emit('state', { id: b.id, scene: b.scene, x: b.x, y: b.y, face: b.face, view: b.view, moving: false, snap: true });
     }
     this.accum += dt;
     if (this.accum >= 0.1) { // «сетевая» частота 10 Гц
       this.accum = 0;
-      for (const b of this.bots) this.emit('state', { id: b.id, scene: b.scene, x: b.x, y: b.y, face: b.face, moving: b.moving });
+      for (const b of this.bots) this.emit('state', { id: b.id, scene: b.scene, x: b.x, y: b.y, face: b.face, view: b.view, moving: b.moving });
     }
     for (const p of this.pending) p.t -= dt;
     const due = this.pending.filter((p) => p.t <= 0);

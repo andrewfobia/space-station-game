@@ -1,5 +1,6 @@
 // Боты: бродят по сценам станции (ходят к терминалам и через двери), иногда пишут в чат. Живут внутри LocalAdapter.
 import { rand, pick } from '../core/util.js';
+import { applyFacing } from '../world/character.js';
 
 export class Bot {
   constructor(id, name, race, equipped, station, chat) {
@@ -47,8 +48,8 @@ export class Bot {
     if (d <= step) { this.x = tgt.x; this.y = tgt.y; this.path.shift(); }
     else { this.x += (dx / d) * step; this.y += (dy / d) * step * 0.6; }
     this.moving = true;
-    if (Math.abs(dx) > 1) this.face = dx > 0 ? 1 : -1;
+    applyFacing(this, dx, dy);
     return out;
   }
-  snapshot() { return { id: this.id, name: this.name, race: this.race, scene: this.scene, x: this.x, y: this.y, face: this.face, equipped: this.equipped }; }
+  snapshot() { return { id: this.id, name: this.name, race: this.race, scene: this.scene, x: this.x, y: this.y, face: this.face, view: this.view, equipped: this.equipped }; }
 }
