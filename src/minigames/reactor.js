@@ -1,5 +1,7 @@
 // Мини-игра «Почини реактор»: маркер ходит по шкале, нужно нажать СТОП в зелёной зоне. 3 раунда, зона сужается.
 // Интерфейс мини-игры: new Game(root, ctx); start(); destroy(). ctx.finish({credits}) — выдать награду.
+import { audio } from '../core/audio.js';
+
 const ROUNDS = [
   { speed: 0.85, zone: 0.26 },
   { speed: 1.25, zone: 0.18 },
@@ -31,6 +33,7 @@ export default class ReactorGame {
     this.onKey = (e) => { if ((e.code === 'Space' || e.code === 'Enter') && !e.repeat) { e.preventDefault(); e.stopPropagation(); this.#tap(); } };
     window.addEventListener('keydown', this.onKey, true);
     this.round = 0; this.sum = 0; this.results = [];
+    audio.enterReactor();
     this.#beginRound();
     const loop = (now) => { if (this.dead) return; this.#frame(now); this.raf = requestAnimationFrame(loop); };
     this.raf = requestAnimationFrame(loop);
@@ -60,6 +63,9 @@ export default class ReactorGame {
     let gain = 0, text = 'Мимо! Реактор искрит…', cls = 'rx-msg bad';
     if (d <= z * 0.175) { gain = REWARD_PERFECT; text = `Идеально! +${gain} Cr`; cls = 'rx-msg perfect'; }
     else if (d <= z / 2) { gain = REWARD_GOOD; text = `Попал! +${gain} Cr`; cls = 'rx-msg good'; }
+    audio.play('SFX_REACTOR_SWITCH', 'sfx');
+    if (gain) audio.play('SFX_REACTOR_WIRE', 'sfx');
+    else { audio.play('SFX_REACTOR_SPARK', 'sfx'); audio.play('SFX_REACTOR_WARN', 'sfx'); }
     this.sum += gain; this.results.push(gain);
     this.lamps[this.round].classList.add(gain ? (gain === REWARD_PERFECT ? 'perfect' : 'good') : 'bad');
     this.ui.msg.textContent = text; this.ui.msg.className = cls;
@@ -76,6 +82,7 @@ export default class ReactorGame {
     this.state = 'done';
     this.ctx.finish({ credits: this.sum });
     const ok = this.results.filter(Boolean).length;
+    audio.play(ok ? 'SFX_REACTOR_WIN' : 'SFX_REACTOR_LOSE', 'sfx');
     this.root.replaceChildren();
     const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; e.textContent = text; return e; };
     const again = el('button', 'btn ok', 'Ещё раз'), exit = el('button', 'btn ghost', 'Вернуться на станцию');
@@ -86,5 +93,5 @@ export default class ReactorGame {
     window.removeEventListener('keydown', this.onKey, true);
   }
 
-  destroy() { this.dead = true; cancelAnimationFrame(this.raf); clearTimeout(this.timer); window.removeEventListener('keydown', this.onKey, true); }
+  destroy() { this.dead = true; cancelAnimationFrame(this.raf); clearTimeout(this.timer); window.removeEventListener('keydown', this.onKey, true); audio.leaveReactor(); }
 }
