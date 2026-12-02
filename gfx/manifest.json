@@ -1,0 +1,156 @@
+{
+ "_comment": "Генерируется tools/optimize_assets.py из assets/. Ключ -> файл; нет файла — игра рисует упрощённый плейсхолдер.",
+ "version": 2,
+ "images": {
+  "bg_atrium": {
+   "src": "gfx/bg/atrium.webp"
+  },
+  "bg_shop": {
+   "src": "gfx/bg/shop.webp"
+  },
+  "bg_games": {
+   "src": "gfx/bg/games.webp"
+  },
+  "bg_cafe": {
+   "src": "gfx/bg/cafe.webp"
+  },
+  "bg_quest": {
+   "src": "gfx/bg/quest.webp"
+  },
+  "bg_corridor": {
+   "src": "gfx/bg/corridor.webp"
+  },
+  "idle_human": {
+   "src": "gfx/char/idle_human.webp"
+  },
+  "walk_human": {
+   "src": "gfx/char/walk_human.webp",
+   "frameW": 256,
+   "frameH": 384,
+   "frames": 6
+  },
+  "emo_human_happy": {
+   "src": "gfx/char/emo_human_happy.webp"
+  },
+  "emo_human_surprised": {
+   "src": "gfx/char/emo_human_surprised.webp"
+  },
+  "emo_human_shy": {
+   "src": "gfx/char/emo_human_shy.webp"
+  },
+  "idle_alien": {
+   "src": "gfx/char/idle_alien.webp"
+  },
+  "walk_alien": {
+   "src": "gfx/char/walk_alien.webp",
+   "frameW": 256,
+   "frameH": 384,
+   "frames": 6
+  },
+  "emo_alien_happy": {
+   "src": "gfx/char/emo_alien_happy.webp"
+  },
+  "emo_alien_surprised": {
+   "src": "gfx/char/emo_alien_surprised.webp"
+  },
+  "emo_alien_shy": {
+   "src": "gfx/char/emo_alien_shy.webp"
+  },
+  "idle_robot": {
+   "src": "gfx/char/idle_robot.webp"
+  },
+  "walk_robot": {
+   "src": "gfx/char/walk_robot.webp",
+   "frameW": 256,
+   "frameH": 384,
+   "frames": 6
+  },
+  "emo_robot_happy": {
+   "src": "gfx/char/emo_robot_happy.webp"
+  },
+  "emo_robot_surprised": {
+   "src": "gfx/char/emo_robot_surprised.webp"
+  },
+  "emo_robot_shy": {
+   "src": "gfx/char/emo_robot_shy.webp"
+  },
+  "idle_lizard": {
+   "src": "gfx/char/idle_lizard.webp"
+  },
+  "walk_lizard": {
+   "src": "gfx/char/walk_lizard.webp",
+   "frameW": 256,
+   "frameH": 384,
+   "frames": 6
+  },
+  "emo_lizard_happy": {
+   "src": "gfx/char/emo_lizard_happy.webp"
+  },
+  "emo_lizard_surprised": {
+   "src": "gfx/char/emo_lizard_surprised.webp"
+  },
+  "emo_lizard_shy": {
+   "src": "gfx/char/emo_lizard_shy.webp"
+  },
+  "idle_cyborg": {
+   "src": "gfx/char/idle_cyborg.webp"
+  },
+  "walk_cyborg": {
+   "src": "gfx/char/walk_cyborg.webp",
+   "frameW": 256,
+   "frameH": 384,
+   "frames": 6
+  },
+  "emo_cyborg_happy": {
+   "src": "gfx/char/emo_cyborg_happy.webp"
+  },
+  "emo_cyborg_surprised": {
+   "src": "gfx/char/emo_cyborg_surprised.webp"
+  },
+  "emo_cyborg_shy": {
+   "src": "gfx/char/emo_cyborg_shy.webp"
+  },
+  "joystick_base": {
+   "src": "gfx/ui/joystick_base.webp"
+  },
+  "joystick_knob": {
+   "src": "gfx/ui/joystick_knob.webp"
+  },
+  "icon_energy": {
+   "src": "gfx/icons/energy.webp"
+  },
+  "icon_shop": {
+   "src": "gfx/icons/shop.webp"
+  },
+  "icon_minigame": {
+   "src": "gfx/icons/minigame.webp"
+  },
+  "icon_map": {
+   "src": "gfx/icons/map.webp"
+  },
+  "icon_trophy": {
+   "src": "gfx/icons/trophy.webp"
+  },
+  "icon_chat": {
+   "src": "gfx/icons/chat.webp"
+  },
+  "icon_settings": {
+   "src": "gfx/icons/settings.webp"
+  },
+  "icon_play": {
+   "src": "gfx/icons/play.webp"
+  },
+  "icon_gesture_wave": {
+   "src": "gfx/icons/gesture_wave.webp"
+  },
+  "icon_gesture_bow": {
+   "src": "gfx/icons/gesture_bow.webp"
+  },
+  "icon_gesture_point": {
+   "src": "gfx/icons/gesture_point.webp"
+  },
+  "icon_gesture_dance": {
+   "src": "gfx/icons/gesture_dance.webp"
+  }
+ }
+}
