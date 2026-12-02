@@ -1,45 +1,45 @@
-// Отрисовка персонажа из арта ХудожникаСтанции: стоя (idle_<раса>), ходьба (walk_<раса>, 6 кадров), эмоции (emo_<раса>_<вид>).
-// Точка (x,y) — ноги. Размер: CHAR_H * ch.sc (sc — масштаб глубины, выставляет рендерер). Зеркало по ch.face.
+// Отрисовка персонажа из арта ХудожникаСтанции.
+// Виды: front / side (смотрит вправо, влево — зеркало) / back. Ходьба — 6 кадров, 9 к/с.
+// Жест — готовая поза ges_<раса>_<жест> (вместо эмоции на лице). Косметика — по якорям кадра 256x384.
 import { catalog } from './catalog.js';
 import { CHAR_H } from '../core/config.js';
-import { shade, TAU } from '../core/util.js';
+import { TAU } from '../core/util.js';
 
 export const EMOTES = {
-  wave:  { kind: 'happy',     icon: 'icon_gesture_wave',  label: 'Помахать' },
-  bow:   { kind: 'shy',       icon: 'icon_gesture_bow',   label: 'Поклон' },
-  point: { kind: 'surprised', icon: 'icon_gesture_point', label: 'Показать' },
-  dance: { kind: 'happy',     icon: 'icon_gesture_dance', label: 'Танец' },
+  wave:  { icon: 'icon_gesture_wave',  label: 'Помахать' },
+  bow:   { icon: 'icon_gesture_bow',   label: 'Поклон' },
+  point: { icon: 'icon_gesture_point', label: 'Показать' },
+  dance: { icon: 'icon_gesture_dance', label: 'Танец' },
 };
 const WALK_FPS = 9;
+const SRC_W = 256, SRC_H = 384;
 
 function rr(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
-function star(ctx, cx, cy, R) {
-  ctx.beginPath();
-  for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + (i * Math.PI) / 5, r = i % 2 ? R * 0.45 : R; ctx.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); }
-  ctx.closePath(); ctx.fill();
-}
 
-/** Косметика поверх головы спрайта. Голова в арте: центр ≈ 22% высоты сверху, радиус ≈ 19% высоты. */
-function drawCosmetics(ctx, ch, H) {
-  const hat = catalog.items[ch.equipped.hat], visor = catalog.items[ch.equipped.visor];
-  const cx = 0, cy = -H * 0.78, r = H * 0.19;
-  if (visor) {
-    ctx.fillStyle = visor.style.color; ctx.globalAlpha = 0.8;
-    rr(ctx, cx - r * 0.95, cy + r * 0.05, r * 1.9, r * 0.38, r * 0.15); ctx.fill(); ctx.globalAlpha = 1;
-    ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = Math.max(1, H * 0.006); ctx.stroke();
-  }
-  if (hat?.style.kind === 'glass') {
-    ctx.fillStyle = 'rgba(190,235,255,.18)'; ctx.strokeStyle = 'rgba(225,246,255,.95)'; ctx.lineWidth = Math.max(1.5, H * 0.012);
-    ctx.beginPath(); ctx.arc(cx, cy + r * 0.1, r * 1.32, 0, TAU); ctx.fill(); ctx.stroke();
-    ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.beginPath(); ctx.arc(cx, cy + r * 0.1, r * 1.1, Math.PI * 1.15, Math.PI * 1.45); ctx.stroke();
-  } else if (hat?.style.kind === 'star') {
-    ctx.strokeStyle = '#9aa7b8'; ctx.lineWidth = Math.max(1.5, H * 0.012);
-    ctx.beginPath(); ctx.moveTo(cx, cy - r * 0.95); ctx.lineTo(cx, cy - r * 1.6); ctx.stroke();
-    ctx.fillStyle = hat.style.color; star(ctx, cx, cy - r * 1.85, r * 0.42);
+/** Косметика крепится к точке якоря на кадре спрайта (голова качается вместе с кадром ходьбы). */
+function drawCosmetics(ctx, ch, assets, view, destW, destH) {
+  const pack = assets.cosmetics, rec = pack?.races?.[ch.race]?.[view] || pack?.races?.[ch.race]?.front;
+  if (!rec) return;
+  const pivot = pack.pivot || {};
+  const layers = [];
+  const visor = catalog.items[ch.equipped.visor];
+  const hat = catalog.items[ch.equipped.hat];
+  if (visor && rec.visor) layers.push(['visor', rec.visor]);
+  if (hat?.style.kind === 'glass' && rec.helmet) layers.push(['helmet', rec.helmet]);
+  if (hat?.style.kind === 'star' && rec.star) layers.push(['star', rec.star]);
+  const order = { visor: 1, helmet: 2, star: 3 };
+  layers.sort((a, b) => order[a[0]] - order[b[0]]);
+  for (const [name, a] of layers) {
+    const img = assets.get('cos_' + name); if (!img) continue;
+    const k = (a.scale || 1) * (destH / SRC_H);
+    const [px, py] = pivot[name] || [img.width / 2, img.height / 2];
+    const lx = -destW / 2 + (a.x / SRC_W) * destW;
+    const ly = -destH + (a.y / SRC_H) * destH;
+    ctx.drawImage(img, lx - px * k, ly - py * k, img.width * k, img.height * k);
   }
 }
 
-function drawPlaceholder(ctx, ch, H) { // если арт не загрузился
+function drawPlaceholder(ctx, ch, H) {
   const race = catalog.races[ch.race] || catalog.raceList[0] || { skin: '#ccc', suit: '#58a' };
   ctx.fillStyle = race.suit; rr(ctx, -H * 0.17, -H * 0.55, H * 0.34, H * 0.55, H * 0.08); ctx.fill();
   ctx.fillStyle = race.skin; ctx.beginPath(); ctx.arc(0, -H * 0.7, H * 0.17, 0, TAU); ctx.fill();
@@ -48,43 +48,43 @@ function drawPlaceholder(ctx, ch, H) { // если арт не загрузил�
 
 export function drawCharacter(ctx, ch, assets, t = 0) {
   const sc = ch.sc || 1, H = CHAR_H * sc, e = ch.emote;
-  const kind = e ? (EMOTES[e.anim]?.kind || e.kind) : null;
+  const gesturing = e && !ch.moving && assets.get(`ges_${ch.race}_${e.anim}`);
+  const view = gesturing ? 'front' : (ch.view || 'front');
   const suit = catalog.items[ch.equipped.suit];
-  // тень (и кольцо цветного скафандра)
   ctx.fillStyle = 'rgba(0,0,0,.38)'; ctx.beginPath(); ctx.ellipse(ch.x, ch.y, H * 0.26, H * 0.05, 0, 0, TAU); ctx.fill();
   if (suit) { ctx.strokeStyle = suit.style.color; ctx.globalAlpha = 0.9; ctx.lineWidth = Math.max(1.5, H * 0.012); ctx.beginPath(); ctx.ellipse(ch.x, ch.y, H * 0.3, H * 0.06, 0, 0, TAU); ctx.stroke(); ctx.globalAlpha = 1; }
 
+  // зеркало: вид сбоку смотрит вправо; «указать» в арте направлен влево — разворачиваем по лицу
+  let flip = 1;
+  if (gesturing && e.anim === 'point') flip = ch.face < 0 ? 1 : -1;
+  else if (view === 'side') flip = ch.face < 0 ? -1 : 1;
+
   ctx.save();
   ctx.translate(ch.x, ch.y);
-  // анимация жеста (тело — готовый спрайт эмоции, поэтому жест = покачивание/прыжок/поклон всего спрайта)
-  let rot = 0, hop = 0, sy = 1;
-  if (e && !ch.moving) {
-    const k = e.t;
-    if (e.anim === 'wave') rot = Math.sin(k * 11) * 0.09;
-    else if (e.anim === 'dance') { hop = Math.abs(Math.sin(k * 7)) * H * 0.05; rot = Math.sin(k * 7) * 0.12; }
-    else if (e.anim === 'bow') rot = Math.sin(Math.min(1, k / 1.2) * Math.PI) * 0.38 * ch.face;
-    else if (e.anim === 'point') sy = 1 + Math.abs(Math.sin(k * 6)) * 0.04;
-  } else if (ch.moving) hop = Math.abs(Math.sin(ch.animT * WALK_FPS * 0.5 * Math.PI)) * H * 0.012;
-  else sy = 1 + Math.sin(ch.animT * 2.2) * 0.008; // дыхание
-  ctx.translate(0, -hop); ctx.rotate(rot); ctx.scale(ch.face * 1, sy);
+  let hop = 0, sy = 1;
+  if (gesturing && e.anim === 'dance') hop = Math.abs(Math.sin(e.t * 7)) * H * 0.03;
+  else if (ch.moving) hop = 0; // качка уже в кадрах листа
+  else if (!gesturing) sy = 1 + Math.sin(ch.animT * 2.2) * 0.008;
+  ctx.translate(0, -hop); ctx.scale(flip, sy);
 
-  const emoImg = kind && !ch.moving ? assets.get(`emo_${ch.race}_${kind}`) : null;
-  const walk = ch.moving ? assets.get('walk_' + ch.race) : null;
-  const idle = assets.get('idle_' + ch.race);
-  const w = H * (256 / 384);
-  if (emoImg) ctx.drawImage(emoImg, -w / 2, -H, w, H);
-  else if (walk) {
-    const m = assets.getMeta('walk_' + ch.race), fw = m.frameW || 256, fh = m.frameH || 384;
+  const suffix = view === 'front' ? '' : '_' + view;
+  const walkKey = 'walk_' + ch.race + suffix;
+  const idleKey = 'idle_' + ch.race + suffix;
+  const w = H * (SRC_W / SRC_H);
+  const ges = gesturing ? assets.get(`ges_${ch.race}_${e.anim}`) : null;
+  if (ges) ctx.drawImage(ges, -w / 2, -H, w, H);
+  else if (ch.moving && assets.get(walkKey)) {
+    const img = assets.get(walkKey), m = assets.getMeta(walkKey), fw = m.frameW || SRC_W, fh = m.frameH || SRC_H;
     const f = Math.floor(ch.animT * WALK_FPS) % (m.frames || 6);
-    ctx.drawImage(walk, f * fw, 0, fw, fh, -w / 2, -H, w, H);
-  } else if (idle) ctx.drawImage(idle, -w / 2, -H, w, H);
+    ctx.drawImage(img, f * fw, 0, fw, fh, -w / 2, -H, w, H);
+  } else if (assets.get(idleKey)) ctx.drawImage(assets.get(idleKey), -w / 2, -H, w, H);
+  else if (assets.get('idle_' + ch.race)) ctx.drawImage(assets.get('idle_' + ch.race), -w / 2, -H, w, H);
   else drawPlaceholder(ctx, ch, H);
-  ctx.scale(ch.face, 1); // косметика симметрична — рисуем без зеркала
-  drawCosmetics(ctx, ch, H);
+  drawCosmetics(ctx, ch, assets, view, w, H);
   ctx.restore();
   ch.topY = H + 2;
 
-  if (e && assets.get(EMOTES[e.anim]?.icon)) { // значок жеста над головой, всплывает и гаснет
+  if (e && assets.get(EMOTES[e.anim]?.icon)) {
     const ic = assets.get(EMOTES[e.anim].icon), s = 30, a = Math.min(1, (3 - e.t) * 2, e.t * 5);
     ctx.globalAlpha = Math.max(0, a); ctx.drawImage(ic, ch.x + H * 0.2, ch.y - H - 4 - Math.min(10, e.t * 30), s, s); ctx.globalAlpha = 1;
   }
@@ -107,7 +107,7 @@ export function drawBubble(ctx, ch) {
   for (const w of words) { const test = cur ? cur + ' ' + w : w; if (ctx.measureText(test).width > maxW && cur) { lines.push(cur); cur = w; } else cur = test; }
   lines.push(cur);
   const w = Math.min(maxW + 16, Math.max(...lines.map((l) => ctx.measureText(l).width)) + 16), lh = 17, h = lines.length * lh + 10;
-  const cx = Math.max(w / 2 + 4, Math.min(540 - w / 2 - 4, ch.x)); // не вылезает за край сцены
+  const cx = Math.max(w / 2 + 4, Math.min(540 - w / 2 - 4, ch.x));
   const bx = cx - w / 2, by = ch.y - (ch.topY || 150) - 22 - h;
   ctx.globalAlpha = fade;
   ctx.fillStyle = 'rgba(255,255,255,.97)'; rr(ctx, bx, by, w, h, 9); ctx.fill();
