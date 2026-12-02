@@ -1,5 +1,5 @@
 // Простой сервис-воркер: network-first с откатом на кэш (офлайн-запуск PWA).
-const CACHE = 'station-v1';
+const CACHE = 'station-v3';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', (e) => {

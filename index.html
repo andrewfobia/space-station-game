@@ -7,7 +7,8 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" href="icons/icon.svg">
+  <link rel="icon" href="gfx/app/icon_96.png">
+  <link rel="apple-touch-icon" href="gfx/app/icon_192.png">
   <link rel="stylesheet" href="styles.css">
   <title>Космическая станция</title>
 </head>
@@ -17,12 +18,20 @@
 
     <div id="hud">
       <div id="hudTop">
-        <div id="credits" class="pill"><span class="coin"></span><b id="creditsVal">0</b><span class="cr">Cr</span></div>
+        <div id="credits" class="pill" title="Кредиты (Cr)"><b id="creditsVal">0</b></div>
         <div id="hudBtns">
-          <button id="btnChat" class="btn">Чат</button>
-          <button id="btnMenu" class="btn">Меню</button>
+          <button id="btnEmote" class="btn" title="Жесты" aria-label="Жесты"><img src="gfx/icons/gesture_wave.webp" alt="" class="bico"></button>
+          <button id="btnChat" class="btn" title="Чат" aria-label="Чат"><img src="gfx/icons/chat.webp" alt="" class="bico"></button>
+          <button id="btnMenu" class="btn" title="Меню" aria-label="Меню"><img src="gfx/icons/settings.webp" alt="" class="bico"></button>
         </div>
       </div>
+      <div id="emoteBar" hidden>
+        <button class="emote" data-emote="wave" title="Помахать"><img src="gfx/icons/gesture_wave.webp" alt="Помахать"></button>
+        <button class="emote" data-emote="bow" title="Поклон"><img src="gfx/icons/gesture_bow.webp" alt="Поклон"></button>
+        <button class="emote" data-emote="point" title="Показать"><img src="gfx/icons/gesture_point.webp" alt="Показать"></button>
+        <button class="emote" data-emote="dance" title="Танец"><img src="gfx/icons/gesture_dance.webp" alt="Танец"></button>
+      </div>
+      <div id="sceneName"></div>
       <div id="feed"></div>
       <div id="toasts"></div>
       <button id="btnUse" class="use" hidden><span>Использовать</span><small id="useLabel"></small></button>
