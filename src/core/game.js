@@ -3,6 +3,7 @@ import { WALK_SPEED, INTERACT_RADIUS, NET_SEND_INTERVAL, FADE_TIME } from './con
 import { Input } from './input.js';
 import { Camera } from './camera.js';
 import { World } from '../world/world.js';
+import { applyFacing } from '../world/character.js';
 import { Renderer } from '../world/render.js';
 import { EMOTES } from '../world/characterArt.js';
 import { Modal } from '../ui/modal.js';
@@ -61,6 +62,7 @@ export class Game {
     net.on('state', (m) => {
       const c = world.get(m.id); if (!c || c.isSelf) return;
       if (m.face) c.face = m.face;
+      if (m.view) c.view = m.view;
       if (m.snap || m.scene !== c.scene) { c.scene = m.scene; c.x = c.tx = m.x; c.y = c.ty = m.y; c.moving = false; }
       else { c.tx = m.x; c.ty = m.y; }
     });
@@ -85,11 +87,11 @@ export class Game {
     if (p.moving) {
       this.route = []; this.world.dest = null; p.emote = null;
       st.move(sc, p, v.x * spd, v.y * spd * DEPTH_Y);
-      if (Math.abs(v.x) > 0.08) p.face = v.x > 0 ? 1 : -1;
+      applyFacing(p, v.x, v.y);
     } else if (this.route.length && !busy) this.#followRoute(p, spd);
     this.net.update(dt);
     this.sendT += dt;
-    if (this.sendT >= NET_SEND_INTERVAL) { this.sendT = 0; this.net.sendState({ scene: p.scene, x: p.x, y: p.y, face: p.face, moving: p.moving }); }
+    if (this.sendT >= NET_SEND_INTERVAL) { this.sendT = 0; this.net.sendState({ scene: p.scene, x: p.x, y: p.y, face: p.face, view: p.view, moving: p.moving }); }
     for (const ch of this.world.characters.values()) { if (!ch.isSelf) ch.interpolate(dt); ch.tick(dt); }
     // выходы: шаг в зону двери/края = переход (после прибытия зона заблокирована, пока не отойдёшь)
     const ex = st.exitAt(sc, p.x, p.y);
@@ -123,7 +125,7 @@ export class Game {
     this.audio?.setZone(sc.type);
     this.audio?.play('SFX_DOOR', 'sfx');
     this.hud.showScene(sc.name);
-    this.net.sendState({ scene: id, x, y, face: p.face, moving: false });
+    this.net.sendState({ scene: id, x, y, face: p.face, view: p.view, moving: false });
   }
   #snapCamera() { const p = this.world.player; this.camera.follow(p.x, p.y, 0, this.renderer.viewW, this.renderer.viewH, this.station.width, this.station.height, true); }
 
@@ -166,7 +168,7 @@ export class Game {
       this.station.move(this.world.scene, p, (dx / d) * step, (dy / d) * step * DEPTH_Y);
       if (Math.hypot(p.x - ox, p.y - oy) < step * 0.1) this.route = []; // упёрлись — отменяем маршрут
     }
-    p.moving = true; p.emote = null; if (Math.abs(dx) > 2) p.face = dx > 0 ? 1 : -1;
+    p.moving = true; p.emote = null; applyFacing(p, dx, dy);
     if (!this.route.length) { p.moving = false; this.world.dest = null; }
   }
 

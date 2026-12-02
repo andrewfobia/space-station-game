@@ -4,6 +4,7 @@ export class Assets {
   images = new Map();
   meta = new Map();
   missing = [];
+  cosmetics = null; // якоря шлема/визора/звезды (gfx/cosmetics_anchors.json)
 
   async load(url = 'gfx/manifest.json') {
     let manifest = { images: {} };
@@ -14,6 +15,8 @@ export class Assets {
       img.onerror = () => { this.missing.push(key); console.warn('assets: нет файла', meta.src); resolve(); };
       img.src = meta.src;
     }));
+    const anchorsUrl = manifest.cosmetics || 'gfx/cosmetics_anchors.json';
+    jobs.push(fetch(anchorsUrl).then((r) => r.ok ? r.json() : null).then((j) => { this.cosmetics = j; }).catch(() => {}));
     await Promise.all(jobs);
     console.info(`assets: загружено ${this.images.size}, не найдено ${this.missing.length}`);
   }
