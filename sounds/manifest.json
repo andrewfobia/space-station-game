@@ -1,0 +1,1574 @@
+{
+ "name": "Горизонт — звуковой манифест",
+ "version": "0.3",
+ "date": "2026-12-02",
+ "timezone": "Europe/Moscow",
+ "style": "lo-fi / synthwave (утверждено Andrew 2026-12-02)",
+ "delivery_format": "ogg",
+ "fallback_format": "mp3",
+ "sample_rate_hz": 48000,
+ "engine_notes": "OGG Vorbis — основной формат и для HTML5-прототипа, и для возможного клиента Godot. MP3 — запасной формат. С v0.3 вся текущая поставка (не архивы) приведена к 48 кГц и прошла loudnorm. Оригиналы до нормализации лежат в _raw/.",
+ "loudness_targets_lufs": {
+  "ambient": -20,
+  "music": -16,
+  "hum_and_bed": -20,
+  "alarm_loop": -18,
+  "ui_true_peak_dbtp": -8,
+  "sfx_true_peak_dbtp": -6,
+  "footstep_true_peak_dbtp": -14,
+  "hard_ceiling_true_peak_dbtp": -1
+ },
+ "loudness_notes": "Цели из sound_bible, конкретизированы в v0.3: музыка −16 LUFS, эмбиент −20 LUFS, UI/SFX истинный пик не выше −1 dBTP (рабочие цели UI ≈ −8, SFX ≈ −6, шаги ≈ −14 dBTP). Короткие одношоты (<1,2 с) нормализованы по пику, не по интегралу. Измерения ebur128 записаны в formats.*.loudness.",
+ "buses": [
+  "master",
+  "music",
+  "ambient",
+  "sfx",
+  "ui"
+ ],
+ "reactor_minigame": {
+  "prototype_file": "src/minigames/reactor.js",
+  "title": "Почини реактор",
+  "mechanic": "Тайминг: маркер ходит по шкале, нужно нажать СТОП в зелёной зоне. 3 раунда, зона сужается. Идеально / попал / мимо. GDD §5 для аркады описывает два автомата: реакция/ритм 30–45 с (это и есть текущий прототип) и «почини трубу / собери схему» 60–90 с (в mini-games.md — отдельная «Изолента решает», файлов звука пока нет).",
+  "mapping": {
+   "start_round": [
+    "MUS_REACTOR",
+    "SFX_REACTOR_HUM"
+   ],
+   "press_stop": "SFX_REACTOR_SWITCH",
+   "perfect_or_hit": "SFX_REACTOR_WIRE",
+   "miss": [
+    "SFX_REACTOR_SPARK",
+    "SFX_REACTOR_WARN"
+   ],
+   "win": "SFX_REACTOR_WIN",
+   "lose": "SFX_REACTOR_LOSE"
+  }
+ },
+ "module_map": {
+  "hub": {
+   "prototype": "hub",
+   "ambient": "AMB_HUB",
+   "music": "MUS_HUB",
+   "footstep": "metal",
+   "note": "id прототипа = атриум GDD",
+   "music_style": "soft chillwave"
+  },
+  "shop": {
+   "prototype": "shop",
+   "ambient": "AMB_SHOP",
+   "music": "MUS_SHOP",
+   "footstep": "metal",
+   "music_style": "glossy synthpop"
+  },
+  "arcade": {
+   "prototype": "games",
+   "ambient": "AMB_ARCADE",
+   "music": "MUS_ARCADE",
+   "footstep": "metal",
+   "music_style": "synthwave / outrun",
+   "minigame_reactor": {
+    "music": "MUS_REACTOR",
+    "hum": "SFX_REACTOR_HUM"
+   }
+  },
+  "cafe": {
+   "prototype": "lounge",
+   "ambient": "AMB_CAFE",
+   "music": "MUS_CAFE",
+   "footstep": "soft",
+   "music_style": "warm lo-fi vinyl"
+  },
+  "quest": {
+   "prototype": null,
+   "ambient": "AMB_QUEST",
+   "music": "MUS_QUEST",
+   "footstep": "metal",
+   "music_style": "thoughtful ambient-synth"
+  },
+  "corridor": {
+   "prototype": "corridors",
+   "ambient": "AMB_CORRIDOR",
+   "music": null,
+   "footstep": "grate"
+  }
+ },
+ "note": "Урезанная копия sounds/manifest.json для деплоя: только звуки, которые использует игра.",
+ "sounds": [
+  {
+   "id": "AMB_ARCADE",
+   "prio": "P0",
+   "kind": "ambient",
+   "loop": true,
+   "module": "arcade / games",
+   "gdd_id": "arcade",
+   "files": {
+    "ogg": "ambient/amb_arcade_loop.ogg",
+    "mp3": "ambient/amb_arcade_loop.mp3"
+   },
+   "use": "Эмбиент аркады: далёкие блипы автоматов, гул кабинетов, приглушённое оживление.",
+   "formats": {
+    "ogg": {
+     "path": "ambient/amb_arcade_loop.ogg",
+     "duration_sec": 23.92,
+     "sample_rate": 48000,
+     "channels": 2,
+     "codec": "vorbis",
+     "bytes": 334050,
+     "bit_rate": 111722,
+     "loudness": {
+      "I_lufs": -20.8,
+      "TP_dbtp": -1.2,
+      "LRA_lu": 1.4
+     }
+    },
+    "mp3": {
+     "path": "ambient/amb_arcade_loop.mp3",
+     "duration_sec": 23.952,
+     "sample_rate": 48000,
+     "channels": 2,
+     "codec": "mp3",
+     "bytes": 575468,
+     "bit_rate": 192207
+    }
+   },
+   "normalization": {
+    "method": "loudnorm",
+    "loop_crossfade_80ms": true,
+    "targets": {
+     "I": -20.0,
+     "TP": -1.5
+    }
+   }
+  },
+  {
+   "id": "AMB_CAFE",
+   "prio": "P0",
+   "kind": "ambient",
+   "loop": true,
+   "module": "cafe",
+   "gdd_id": "cafe",
+   "files": {
+    "ogg": "ambient/amb_cafe_loop.ogg",
+    "mp3": "ambient/amb_cafe_loop.mp3"
+   },
+   "use": "Эмбиент кафе «Последний глоток»: кофемашина, чашки, тёплый гул разговоров.",
+   "formats": {
+    "ogg": {
+     "path": "ambient/amb_cafe_loop.ogg",
+     "duration_sec": 23.92,
+     "sample_rate": 48000,
+     "channels": 2,
+     "codec": "vorbis",
+     "bytes": 354128,
+     "bit_rate": 118437,
+     "loudness": {
+      "I_lufs": -20.4,
+      "TP_dbtp": -8.9,
+      "LRA_lu": 3.1
+     }
+    },
+    "mp3": {
+     "path": "ambient/amb_cafe_loop.mp3",
+     "duration_sec": 23.952,
+     "sample_rate": 48000,
+     "channels": 2,
+     "codec": "mp3",
+     "bytes": 575468,
+     "bit_rate": 192207
+    }
+   },
+   "normalization": {
+    "method": "loudnorm",
+    "loop_crossfade_80ms": true,
+    "targets": {
+     "I": -20.0,
+     "TP": -1.5
+    }
+   }
+  },
+  {
+   "id": "AMB_CORRIDOR",
+   "prio": "P1",
+   "kind": "ambient",
+   "loop": true,
+   "module": "corridors / docks",
+   "gdd_id": "docks",
+   "files": {
+    "ogg": "ambient/amb_corridor_loop.ogg",
+    "mp3": "ambient/amb_corridor_loop.mp3"
+   },
+   "use": "Эмбиент коридоров и транзита / шлюзовой палубы: резонанс корпуса, воздух в вентах.",
+   "formats": {
+    "ogg": {
+     "path": "ambient/amb_corridor_loop.ogg",
+     "duration_sec": 24.0,
+     "sample_rate": 48000,
+     "channels": 2,
+     "codec": "vorbis",
+     "bytes": 370841,
+     "bit_rate": 123613,
+     "loudness": {
+      "I_lufs": -20.0,
+      "TP_dbtp": -5.9,
+      "LRA_lu": 2.2
+     }
+    },
+    "mp3": {
+     "path": "ambient/amb_corridor_loop.mp3",
+     "duration_sec": 24.024,
+     "sample_rate": 48000,
+     "channels": 2,
+     "codec": "mp3",
+     "bytes": 577196,
+     "bit_rate": 192206
+    }
+   },
+   "normalization": {
+    "method": "loudnorm",
+    "loop_crossfade_80ms": false,
+    "targets": {
+     "I": -20.0,
+     "TP": -1.5
+    }
+   }
+  },
+  {
+   "id": "AMB_HUB",
+   "prio": "P0",
+   "kind": "ambient",
+   "loop": true,
+   "module": "atrium / hub",
+   "gdd_id": "atrium",
+   "files": {
+    "ogg": "ambient/amb_hub_loop.ogg",
+    "mp3": "ambient/amb_hub_loop.mp3"
+   },
+   "use": "Эмбиент атриума / хаба: вентиляция, тихий гул станции, далёкие голоса.",
+   "formats": {
+    "ogg": {
+     "path": "ambient/amb_hub_loop.ogg",
+     "duration_sec": 24.0,
+     "sample_rate": 48000,
+     "channels": 2,
+     "codec": "vorbis",
+     "bytes": 304989,
+     "bit_rate": 101663,
+     "loudness": {
+      "I_lufs": -20.0,
+      "TP_dbtp": -7.9,
+      "LRA_lu": 1.0
+     }
+    },
+    "mp3": {
+     "path": "ambient/amb_hub_loop.mp3",
+     "duration_sec": 24.024,
+     "sample_rate": 48000,
+     "channels": 2,
+     "codec": "mp3",
+     "bytes": 577196,
+     "bit_rate": 192206
+    }
+   },
+   "normalization": {
+    "method": "loudnorm",
+    "loop_crossfade_80ms": false,
+    "targets": {
+     "I": -20.0,
+     "TP": -1.5
+    }
+   }
+  },
+  {
+   "id": "AMB_QUEST",
+   "prio": "P1",
+   "kind": "ambient",
+   "loop": true,
+   "module": "quest",
+   "gdd_id": "quest",
+   "files": {
+    "ogg": "ambient/amb_quest_loop.ogg",
+    "mp3": "ambient/amb_quest_loop.mp3"
+   },
+   "use": "Эмбиент Архива заданий: терминалы, мягкий голографический шорох, редкие пинги.",
+   "formats": {
+    "ogg": {
+     "path": "ambient/amb_quest_loop.ogg",
+     "duration_sec": 24.0,
+     "sample_rate": 48000,
+     "channels": 2,
+     "codec": "vorbis",
+     "bytes": 377128,
+     "bit_rate": 125709,
+     "loudness": {
+      "I_lufs": -20.1,
+      "TP_dbtp": -6.6,
+      "LRA_lu": 2.2
+     }
+    },
+    "mp3": {
+     "path": "ambient/amb_quest_loop.mp3",
+     "duration_sec": 24.024,
+     "sample_rate": 48000,
+     "channels": 2,
+     "codec": "mp3",
+     "bytes": 577196,
+     "bit_rate": 192206
+    }
+   },
+   "normalization": {
+    "method": "loudnorm",
+    "loop_crossfade_80ms": false,
+    "targets": {
+     "I": -20.0,
+     "TP": -1.5
+    }
+   }
+  },
+  {
+   "id": "AMB_SHOP",
+   "prio": "P0",
+   "kind": "ambient",
+   "loop": true,
+   "module": "boutique / shop",
+   "gdd_id": "boutique",
+   "files": {
+    "ogg": "ambient/amb_shop_loop.ogg",
+    "mp3": "ambient/amb_shop_loop.mp3"
+   },
+   "use": "Эмбиент магазина «Блик»: тихая вентиляция, лёгкий шорох витрины, редкий перезвон.",
+   "formats": {
+    "ogg": {
+     "path": "ambient/amb_shop_loop.ogg",
+     "duration_sec": 24.0,
+     "sample_rate": 48000,
+     "channels": 2,
+     "codec": "vorbis",
+     "bytes": 364037,
+     "bit_rate": 121345,
+     "loudness": {
+      "I_lufs": -20.0,
+      "TP_dbtp": -8.2,
+      "LRA_lu": 2.3
+     }
+    },
+    "mp3": {
+     "path": "ambient/amb_shop_loop.mp3",
+     "duration_sec": 24.024,
+     "sample_rate": 48000,
+     "channels": 2,
+     "codec": "mp3",
+     "bytes": 577196,
+     "bit_rate": 192206
+    }
+   },
+   "normalization": {
+    "method": "loudnorm",
+    "loop_crossfade_80ms": false,
+    "targets": {
+     "I": -20.0,
+     "TP": -1.5
+    }
+   }
+  },
+  {
+   "id": "FSTEP_GRATE_01",
+   "prio": "P1",
+   "kind": "footstep",
+   "loop": false,
+   "surface": "grate",
+   "files": {
+    "ogg": "footsteps/fstep_grate_01.ogg",
+    "mp3": "footsteps/fstep_grate_01.mp3"
+   },
+   "use": "Шаг по металлической решётке (коридор, шлюзовая, мастерская).",
+   "formats": {
+    "ogg": {
+     "path": "footsteps/fstep_grate_01.ogg",
+     "duration_sec": 0.637,
+     "sample_rate": 48000,
+     "channels": 2,
+     "codec": "vorbis",
+     "bytes": 14298,
+     "bit_rate": 179537,
+     "loudness": {
+      "I_lufs": -31.2,
+      "TP_dbtp": -13.9,
+      "LRA_lu": 0.0
+     }
+    },
+    "mp3": {
+     "path": "footsteps/fstep_grate_01.mp3",
+     "duration_sec": 0.672,
+     "sample_rate": 48000,
+     "channels": 2,
+     "codec": "mp3",
+     "bytes": 16748,
+     "bit_rate": 199380
+    }
+   },
+   "normalization": {
+    "method": "peak",
+    "loop_crossfade_80ms": false,
+    "targets": {
+     "I": -23.0,
+     "TP": -12.0
+    }
+   }
+  },
+  {
+   "id": "FSTEP_METAL_01",
+   "prio": "P0",
+   "kind": "footstep",
+   "loop": false,
+   "surface": "metal",
+   "files": {
+    "ogg": "footsteps/fstep_metal_01.ogg",
+    "mp3": "footsteps/fstep_metal_01.mp3"
+   },
+   "use": "Лёгкий шаг по металлической палубе. Вариант 1.",
+   "formats": {
+    "ogg": {
+     "path": "footsteps/fstep_metal_01.ogg",
+     "duration_sec": 0.597,
+     "sample_rate": 48000,
+     "channels": 2,
+     "codec": "vorbis",
+     "bytes": 12867,
+     "bit_rate": 172392,
+     "loudness": {
+      "I_lufs": -31.6,
+      "TP_dbtp": -14.1,
+      "LRA_lu": 0.0
+     }
+    },
+    "mp3": {
+     "path": "footsteps/fstep_metal_01.mp3",
+     "duration_sec": 0.624,
+     "sample_rate": 48000,
+     "channels": 2,
+     "codec": "mp3",
+     "bytes": 15596,
+     "bit_rate": 199948
+    }
+   },
+   "normalization": {
+    "method": "peak",
+    "loop_crossfade_80ms": false,
+    "targets": {
+     "I": -23.0,
+     "TP": -12.0
+    }
+   }
+  },
+  {
+   "id": "FSTEP_METAL_02",
+   "prio": "P0",
+   "kind": "footstep",
+   "loop": false,
+   "surface": "metal",
+   "files": {
+    "ogg": "footsteps/fstep_metal_02.ogg",
+    "mp3": "footsteps/fstep_metal_02.mp3"
+   },
+   "use": "Чуть более тяжёлый шаг по металлу. Вариант 2.",
+   "formats": {
+    "ogg": {
+     "path": "footsteps/fstep_metal_02.ogg",
+     "duration_sec": 0.637,
+     "sample_rate": 48000,
+     "channels": 2,
+     "codec": "vorbis",
+     "bytes": 13189,
+     "bit_rate": 165611,
+     "loudness": {
+      "I_lufs": -32.0,
+      "TP_dbtp": -13.6,
+      "LRA_lu": 0.0
+     }
+    },
+    "mp3": {
+     "path": "footsteps/fstep_metal_02.mp3",
+     "duration_sec": 0.672,
+     "sample_rate": 48000,
+     "channels": 2,
+     "codec": "mp3",
+     "bytes": 16748,
+     "bit_rate": 199380
+    }
+   },
+   "normalization": {
+    "method": "peak",
+    "loop_crossfade_80ms": false,
+    "targets": {
+     "I": -23.0,
+     "TP": -12.0
+    }
+   }
+  },
+  {
+   "id": "FSTEP_METAL_03",
+   "prio": "P0",
+   "kind": "footstep",
+   "loop": false,
+   "surface": "metal",
+   "files": {
+    "ogg": "footsteps/fstep_metal_03.ogg",
+    "mp3": "footsteps/fstep_metal_03.mp3"
+   },
+   "use": "Шаг с лёгким скрежетом. Вариант 3.",
+   "formats": {
+    "ogg": {
+     "path": "footsteps/fstep_metal_03.ogg",
+     "duration_sec": 0.677,
+     "sample_rate": 48000,
+     "channels": 2,
+     "codec": "vorbis",
+     "bytes": 13639,
+     "bit_rate": 161085,
+     "loudness": {
+      "I_lufs": -31.3,
+      "TP_dbtp": -14.3,
+      "LRA_lu": 0.0
+     }
+    },
+    "mp3": {
+     "path": "footsteps/fstep_metal_03.mp3",
+     "duration_sec": 0.72,
+     "sample_rate": 48000,
+     "channels": 2,
+     "codec": "mp3",
+     "bytes": 17900,
+     "bit_rate": 198888
+    }
+   },
+   "normalization": {
+    "method": "peak",
+    "loop_crossfade_80ms": false,
+    "targets": {
+     "I": -23.0,
+     "TP": -12.0
+    }
+   }
+  },
+  {
+   "id": "FSTEP_SOFT_01",
+   "prio": "P1",
+   "kind": "footstep",
+   "loop": false,
+   "surface": "soft",
+   "files": {
+    "ogg": "footsteps/fstep_soft_01.ogg",
+    "mp3": "footsteps/fstep_soft_01.mp3"
+   },
+   "use": "Мягкий шаг по резиновому/мягкому покрытию (кафе, каюта, ковёр атриума).",
+   "formats": {
+    "ogg": {
+     "path": "footsteps/fstep_soft_01.ogg",
+     "duration_sec": 0.597,
+     "sample_rate": 48000,
+     "channels": 2,
+     "codec": "vorbis",
+     "bytes": 12435,
+     "bit_rate": 166604,
+     "loudness": {
+      "I_lufs": -39.5,
+      "TP_dbtp": -14.0,
+      "LRA_lu": 0.0
+     }
+    },
+    "mp3": {
+     "path": "footsteps/fstep_soft_01.mp3",
+     "duration_sec": 0.624,
+     "sample_rate": 48000,
+     "channels": 2,
+     "codec": "mp3",
+     "bytes": 15596,
+     "bit_rate": 199948
+    }
+   },
+   "normalization": {
+    "method": "peak",
+    "loop_crossfade_80ms": false,
+    "targets": {
+     "I": -23.0,
+     "TP": -12.0
+    }
+   }
+  },
+  {
+   "id": "MUS_ARCADE",
+   "prio": "P0",
+   "kind": "music",
+   "loop": true,
+   "module": "arcade / games",
+   "gdd_id": "arcade",
+   "style": "synthwave / outrun",
+   "version": "v2-lofi-synthwave",
+   "archived_v1": {
+    "ogg": "music/_v1_cozy/mus_arcade.ogg",
+    "mp3": "music/_v1_cozy/mus_arcade.mp3"
+   },
+   "generator": "fal-ai/stable-audio-25/text-to-audio",
+   "files": {
+    "ogg": "music/mus_arcade.ogg",
+    "mp3": "music/mus_arcade.mp3"
+   },
+   "use": "Тема аркады (зал): бодрый синтвейв / аутран. На время мини-игры сменяется на MUS_REACTOR.",
+   "formats": {
+    "ogg": {
+     "path": "music/mus_arcade.ogg",
+     "duration_sec": 23.92,
+     "sample_rate": 48000,
+     "channels": 2,
+     "codec": "vorbis",
+     "bytes": 553799,
+     "bit_rate": 185217,
+     "loudness": {
+      "I_lufs": -16.0,
+      "TP_dbtp": -3.6,
+      "LRA_lu": 1.5
+     }
+    },
+    "mp3": {
+     "path": "music/mus_arcade.mp3",
+     "duration_sec": 23.952,
+     "sample_rate": 48000,
+     "channels": 2,
+     "codec": "mp3",
+     "bytes": 575468,
+     "bit_rate": 192207
+    }
+   },
+   "normalization": {
+    "method": "loudnorm",
+    "loop_crossfade_80ms": true,
+    "targets": {
+     "I": -16.0,
+     "TP": -1.5
+    }
+   }
+  },
+  {
+   "id": "MUS_CAFE",
+   "prio": "P0",
+   "kind": "music",
+   "loop": true,
+   "module": "cafe",
+   "gdd_id": "cafe",
+   "style": "warm lo-fi vinyl",
+   "version": "v2-lofi-synthwave",
+   "archived_v1": {
+    "ogg": "music/_v1_cozy/mus_cafe.ogg",
+    "mp3": "music/_v1_cozy/mus_cafe.mp3"
+   },
+   "generator": "fal-ai/stable-audio-25/text-to-audio",
+   "files": {
+    "ogg": "music/mus_cafe.ogg",
+    "mp3": "music/mus_cafe.mp3"
+   },
+   "use": "Тема кафе: тёплый лоу-фай, пыль винила, электропиано, спокойный downtempo-бит.",
+   "formats": {
+    "ogg": {
+     "path": "music/mus_cafe.ogg",
+     "duration_sec": 23.92,
+     "sample_rate": 48000,
+     "channels": 2,
+     "codec": "vorbis",
+     "bytes": 552409,
+     "bit_rate": 184752,
+     "loudness": {
+      "I_lufs": -16.1,
+      "TP_dbtp": -4.0,
+      "LRA_lu": 3.6
+     }
+    },
+    "mp3": {
+     "path": "music/mus_cafe.mp3",
+     "duration_sec": 23.952,
+     "sample_rate": 48000,
+     "channels": 2,
+     "codec": "mp3",
+     "bytes": 575468,
+     "bit_rate": 192207
+    }
+   },
+   "normalization": {
+    "method": "loudnorm",
+    "loop_crossfade_80ms": true,
+    "targets": {
+     "I": -16.0,
+     "TP": -1.5
+    }
+   }
+  },
+  {
+   "id": "MUS_HUB",
+   "prio": "P0",
+   "kind": "music",
+   "loop": true,
+   "module": "atrium / hub",
+   "gdd_id": "atrium",
+   "style": "soft chillwave",
+   "version": "v2-lofi-synthwave",
+   "archived_v1": {
+    "ogg": "music/_v1_cozy/mus_hub.ogg",
+    "mp3": "music/_v1_cozy/mus_hub.mp3"
+   },
+   "generator": "fal-ai/stable-audio-25/text-to-audio",
+   "files": {
+    "ogg": "music/mus_hub.ogg",
+    "mp3": "music/mus_hub.mp3"
+   },
+   "use": "Тема атриума: мягкий чиллвейв, тёплые пэды, лёгкий sidechain, ностальгический оттенок 80-х.",
+   "formats": {
+    "ogg": {
+     "path": "music/mus_hub.ogg",
+     "duration_sec": 23.92,
+     "sample_rate": 48000,
+     "channels": 2,
+     "codec": "vorbis",
+     "bytes": 469696,
+     "bit_rate": 157088,
+     "loudness": {
+      "I_lufs": -15.8,
+      "TP_dbtp": -6.2,
+      "LRA_lu": 2.5
+     }
+    },
+    "mp3": {
+     "path": "music/mus_hub.mp3",
+     "duration_sec": 23.952,
+     "sample_rate": 48000,
+     "channels": 2,
+     "codec": "mp3",
+     "bytes": 575468,
+     "bit_rate": 192207
+    }
+   },
+   "normalization": {
+    "method": "loudnorm",
+    "loop_crossfade_80ms": true,
+    "targets": {
+     "I": -16.0,
+     "TP": -1.5
+    }
+   }
+  },
+  {
+   "id": "MUS_QUEST",
+   "prio": "P1",
+   "kind": "music",
+   "loop": true,
+   "module": "quest",
+   "gdd_id": "quest",
+   "style": "thoughtful ambient-synth",
+   "version": "v2-lofi-synthwave",
+   "archived_v1": {
+    "ogg": "music/_v1_cozy/mus_quest.ogg",
+    "mp3": "music/_v1_cozy/mus_quest.mp3"
+   },
+   "generator": "fal-ai/stable-audio-25/text-to-audio",
+   "files": {
+    "ogg": "music/mus_quest.ogg",
+    "mp3": "music/mus_quest.mp3"
+   },
+   "use": "Тема Архива: задумчивый эмбиент-синт, медленные пэды, любопытные арпеджио, не хоррор.",
+   "formats": {
+    "ogg": {
+     "path": "music/mus_quest.ogg",
+     "duration_sec": 23.92,
+     "sample_rate": 48000,
+     "channels": 2,
+     "codec": "vorbis",
+     "bytes": 461479,
+     "bit_rate": 154340,
+     "loudness": {
+      "I_lufs": -15.9,
+      "TP_dbtp": -5.3,
+      "LRA_lu": 2.3
+     }
+    },
+    "mp3": {
+     "path": "music/mus_quest.mp3",
+     "duration_sec": 23.952,
+     "sample_rate": 48000,
+     "channels": 2,
+     "codec": "mp3",
+     "bytes": 575468,
+     "bit_rate": 192207
+    }
+   },
+   "normalization": {
+    "method": "loudnorm",
+    "loop_crossfade_80ms": true,
+    "targets": {
+     "I": -16.0,
+     "TP": -1.5
+    }
+   }
+  },
+  {
+   "id": "MUS_REACTOR",
+   "prio": "P1",
+   "kind": "music",
+   "loop": true,
+   "module": "arcade / reactor",
+   "style": "tense synthwave",
+   "version": "v0.3",
+   "generator": "fal-ai/stable-audio-25/text-to-audio",
+   "files": {
+    "ogg": "music/mus_reactor.ogg",
+    "mp3": "music/mus_reactor.mp3"
+   },
+   "use": "Короткий напряжённый синтвейв-луп мини-игры «Почини реактор». Играть поверх приглушённого AMB_ARCADE и SFX_REACTOR_HUM, вместо MUS_ARCADE.",
+   "formats": {
+    "ogg": {
+     "path": "music/mus_reactor.ogg",
+     "duration_sec": 23.92,
+     "sample_rate": 48000,
+     "channels": 2,
+     "codec": "vorbis",
+     "bytes": 506997,
+     "bit_rate": 169564,
+     "loudness": {
+      "I_lufs": -16.0,
+      "TP_dbtp": -3.4,
+      "LRA_lu": 1.0
+     }
+    },
+    "mp3": {
+     "path": "music/mus_reactor.mp3",
+     "duration_sec": 23.952,
+     "sample_rate": 48000,
+     "channels": 2,
+     "codec": "mp3",
+     "bytes": 575468,
+     "bit_rate": 192207
+    }
+   },
+   "normalization": {
+    "method": "loudnorm",
+    "loop_crossfade_80ms": true,
+    "targets": {
+     "I": -16.0,
+     "TP": -1.5
+    }
+   }
+  },
+  {
+   "id": "MUS_SHOP",
+   "prio": "P0",
+   "kind": "music",
+   "loop": true,
+   "module": "boutique / shop",
+   "gdd_id": "boutique",
+   "style": "glossy synthpop",
+   "version": "v2-lofi-synthwave",
+   "archived_v1": {
+    "ogg": "music/_v1_cozy/mus_shop.ogg",
+    "mp3": "music/_v1_cozy/mus_shop.mp3"
+   },
+   "generator": "fal-ai/stable-audio-25/text-to-audio",
+   "files": {
+    "ogg": "music/mus_shop.ogg",
+    "mp3": "music/mus_shop.mp3"
+   },
+   "use": "Тема «Блика»: глянцевый синтпоп, яркие лиды, блестящие арпеджио.",
+   "formats": {
+    "ogg": {
+     "path": "music/mus_shop.ogg",
+     "duration_sec": 23.92,
+     "sample_rate": 48000,
+     "channels": 2,
+     "codec": "vorbis",
+     "bytes": 431722,
+     "bit_rate": 144388,
+     "loudness": {
+      "I_lufs": -15.9,
+      "TP_dbtp": -6.7,
+      "LRA_lu": 0.8
+     }
+    },
+    "mp3": {
+     "path": "music/mus_shop.mp3",
+     "duration_sec": 23.952,
+     "sample_rate": 48000,
+     "channels": 2,
+     "codec": "mp3",
+     "bytes": 575468,
+     "bit_rate": 192207
+    }
+   },
+   "normalization": {
+    "method": "loudnorm",
+    "loop_crossfade_80ms": true,
+    "targets": {
+     "I": -16.0,
+     "TP": -1.5
+    }
+   }
+  },
+  {
+   "id": "SFX_DOOR",
+   "prio": "P0",
+   "kind": "sfx",
+   "loop": false,
+   "files": {
+    "ogg": "sfx/sfx_door.ogg",
+    "mp3": "sfx/sfx_door.mp3"
+   },
+   "use": "Раздвижная дверь модуля: шипение, сдвиг панели, лёгкий щелчок.",
+   "formats": {
+    "ogg": {
+     "path": "sfx/sfx_door.ogg",
+     "duration_sec": 1.36,
+     "sample_rate": 48000,
+     "channels": 2,
+     "codec": "vorbis",
+     "bytes": 24787,
+     "bit_rate": 145805,
+     "loudness": {
+      "I_lufs": -18.4,
+      "TP_dbtp": -10.6,
+      "LRA_lu": 0.0
+     }
+    },
+    "mp3": {
+     "path": "sfx/sfx_door.mp3",
+     "duration_sec": 1.392,
+     "sample_rate": 48000,
+     "channels": 2,
+     "codec": "mp3",
+     "bytes": 34028,
+     "bit_rate": 195563
+    }
+   },
+   "normalization": {
+    "method": "loudnorm",
+    "loop_crossfade_80ms": false,
+    "targets": {
+     "I": -18.0,
+     "TP": -6.0
+    }
+   }
+  },
+  {
+   "id": "SFX_REACTOR_HUM",
+   "prio": "P1",
+   "kind": "sfx",
+   "loop": true,
+   "module": "arcade / reactor",
+   "version": "v0.3",
+   "generator": "fal-ai/stable-audio-25/text-to-audio",
+   "files": {
+    "ogg": "sfx/sfx_reactor_hum_loop.ogg",
+    "mp3": "sfx/sfx_reactor_hum_loop.mp3"
+   },
+   "use": "Луп гула реактора на время мини-игры «Почини реактор»: тёплый низкий дрон, не хоррор.",
+   "formats": {
+    "ogg": {
+     "path": "sfx/sfx_reactor_hum_loop.ogg",
+     "duration_sec": 23.92,
+     "sample_rate": 48000,
+     "channels": 2,
+     "codec": "vorbis",
+     "bytes": 266813,
+     "bit_rate": 89235,
+     "loudness": {
+      "I_lufs": -19.9,
+      "TP_dbtp": -6.7,
+      "LRA_lu": 9.3
+     }
+    },
+    "mp3": {
+     "path": "sfx/sfx_reactor_hum_loop.mp3",
+     "duration_sec": 23.952,
+     "sample_rate": 48000,
+     "channels": 2,
+     "codec": "mp3",
+     "bytes": 575468,
+     "bit_rate": 192207
+    }
+   },
+   "normalization": {
+    "method": "loudnorm",
+    "loop_crossfade_80ms": true,
+    "targets": {
+     "I": -20.0,
+     "TP": -1.5
+    }
+   }
+  },
+  {
+   "id": "SFX_REACTOR_LOSE",
+   "prio": "P1",
+   "kind": "sfx",
+   "loop": false,
+   "module": "arcade / reactor",
+   "version": "v0.3",
+   "generator": "elevenlabs_text_to_sound_v2",
+   "files": {
+    "ogg": "sfx/sfx_reactor_lose.ogg",
+    "mp3": "sfx/sfx_reactor_lose.mp3"
+   },
+   "use": "Джингл проигрыша: «Реактор не удалось починить» (ноль попаданий). Вежливый, не harsh game over.",
+   "formats": {
+    "ogg": {
+     "path": "sfx/sfx_reactor_lose.ogg",
+     "duration_sec": 2.48,
+     "sample_rate": 48000,
+     "channels": 2,
+     "codec": "vorbis",
+     "bytes": 32816,
+     "bit_rate": 105858,
+     "loudness": {
+      "I_lufs": -15.9,
+      "TP_dbtp": -6.1,
+      "LRA_lu": 0.0
+     }
+    },
+    "mp3": {
+     "path": "sfx/sfx_reactor_lose.mp3",
+     "duration_sec": 2.52,
+     "sample_rate": 48000,
+     "channels": 2,
+     "codec": "mp3",
+     "bytes": 61100,
+     "bit_rate": 193968
+    }
+   },
+   "normalization": {
+    "method": "loudnorm",
+    "loop_crossfade_80ms": false,
+    "targets": {
+     "I": -16.0,
+     "TP": -1.5
+    }
+   }
+  },
+  {
+   "id": "SFX_REACTOR_SPARK",
+   "prio": "P1",
+   "kind": "sfx",
+   "loop": false,
+   "module": "arcade / reactor",
+   "version": "v0.3",
+   "generator": "elevenlabs_text_to_sound_v2",
+   "files": {
+    "ogg": "sfx/sfx_reactor_spark.ogg",
+    "mp3": "sfx/sfx_reactor_spark.mp3"
+   },
+   "use": "Искра / промах. В прототипе — «Мимо! Реактор искрит…».",
+   "formats": {
+    "ogg": {
+     "path": "sfx/sfx_reactor_spark.ogg",
+     "duration_sec": 0.8,
+     "sample_rate": 48000,
+     "channels": 2,
+     "codec": "vorbis",
+     "bytes": 21103,
+     "bit_rate": 211030,
+     "loudness": {
+      "I_lufs": -20.7,
+      "TP_dbtp": -6.2,
+      "LRA_lu": 0.0
+     }
+    },
+    "mp3": {
+     "path": "sfx/sfx_reactor_spark.mp3",
+     "duration_sec": 0.84,
+     "sample_rate": 48000,
+     "channels": 2,
+     "codec": "mp3",
+     "bytes": 20780,
+     "bit_rate": 197904
+    }
+   },
+   "normalization": {
+    "method": "peak",
+    "loop_crossfade_80ms": false,
+    "targets": {
+     "I": -18.0,
+     "TP": -6.0
+    }
+   }
+  },
+  {
+   "id": "SFX_REACTOR_SWITCH",
+   "prio": "P1",
+   "kind": "sfx",
+   "loop": false,
+   "module": "arcade / reactor",
+   "version": "v0.3",
+   "generator": "elevenlabs_text_to_sound_v2",
+   "files": {
+    "ogg": "sfx/sfx_reactor_switch.ogg",
+    "mp3": "sfx/sfx_reactor_switch.mp3"
+   },
+   "use": "Переключатель / рычаг. В прототипе — нажатие «СТОП».",
+   "formats": {
+    "ogg": {
+     "path": "sfx/sfx_reactor_switch.ogg",
+     "duration_sec": 0.68,
+     "sample_rate": 48000,
+     "channels": 2,
+     "codec": "vorbis",
+     "bytes": 13356,
+     "bit_rate": 157071,
+     "loudness": {
+      "I_lufs": -29.8,
+      "TP_dbtp": -7.0,
+      "LRA_lu": 0.0
+     }
+    },
+    "mp3": {
+     "path": "sfx/sfx_reactor_switch.mp3",
+     "duration_sec": 0.72,
+     "sample_rate": 48000,
+     "channels": 2,
+     "codec": "mp3",
+     "bytes": 17900,
+     "bit_rate": 198888
+    }
+   },
+   "normalization": {
+    "method": "peak",
+    "loop_crossfade_80ms": false,
+    "targets": {
+     "I": -18.0,
+     "TP": -6.0
+    }
+   }
+  },
+  {
+   "id": "SFX_REACTOR_WARN",
+   "prio": "P1",
+   "kind": "sfx",
+   "loop": false,
+   "module": "arcade / reactor",
+   "version": "v0.3",
+   "generator": "elevenlabs_text_to_sound_v2",
+   "files": {
+    "ogg": "sfx/sfx_reactor_warn.ogg",
+    "mp3": "sfx/sfx_reactor_warn.mp3"
+   },
+   "use": "Предупреждение о перегреве: срочный, но дружелюбный двухтональный бип.",
+   "formats": {
+    "ogg": {
+     "path": "sfx/sfx_reactor_warn.ogg",
+     "duration_sec": 1.76,
+     "sample_rate": 48000,
+     "channels": 2,
+     "codec": "vorbis",
+     "bytes": 34885,
+     "bit_rate": 158568,
+     "loudness": {
+      "I_lufs": -17.9,
+      "TP_dbtp": -15.2,
+      "LRA_lu": 0.0
+     }
+    },
+    "mp3": {
+     "path": "sfx/sfx_reactor_warn.mp3",
+     "duration_sec": 1.8,
+     "sample_rate": 48000,
+     "channels": 2,
+     "codec": "mp3",
+     "bytes": 43820,
+     "bit_rate": 194755
+    }
+   },
+   "normalization": {
+    "method": "loudnorm",
+    "loop_crossfade_80ms": false,
+    "targets": {
+     "I": -18.0,
+     "TP": -6.0
+    }
+   }
+  },
+  {
+   "id": "SFX_REACTOR_WIN",
+   "prio": "P1",
+   "kind": "sfx",
+   "loop": false,
+   "module": "arcade / reactor",
+   "version": "v0.3",
+   "generator": "elevenlabs_text_to_sound_v2",
+   "files": {
+    "ogg": "sfx/sfx_reactor_win.ogg",
+    "mp3": "sfx/sfx_reactor_win.mp3"
+   },
+   "use": "Джингл победы: «Реактор починен!» или частичный успех (есть хотя бы одно попадание).",
+   "formats": {
+    "ogg": {
+     "path": "sfx/sfx_reactor_win.ogg",
+     "duration_sec": 3.0,
+     "sample_rate": 48000,
+     "channels": 2,
+     "codec": "vorbis",
+     "bytes": 56067,
+     "bit_rate": 149512,
+     "loudness": {
+      "I_lufs": -15.8,
+      "TP_dbtp": -9.1,
+      "LRA_lu": 20.0
+     }
+    },
+    "mp3": {
+     "path": "sfx/sfx_reactor_win.mp3",
+     "duration_sec": 3.024,
+     "sample_rate": 48000,
+     "channels": 2,
+     "codec": "mp3",
+     "bytes": 73196,
+     "bit_rate": 193640
+    }
+   },
+   "normalization": {
+    "method": "loudnorm",
+    "loop_crossfade_80ms": false,
+    "targets": {
+     "I": -16.0,
+     "TP": -1.5
+    }
+   }
+  },
+  {
+   "id": "SFX_REACTOR_WIRE",
+   "prio": "P1",
+   "kind": "sfx",
+   "loop": false,
+   "module": "arcade / reactor",
+   "version": "v0.3",
+   "generator": "elevenlabs_text_to_sound_v2",
+   "files": {
+    "ogg": "sfx/sfx_reactor_wire.ogg",
+    "mp3": "sfx/sfx_reactor_wire.mp3"
+   },
+   "use": "Успешный контакт провода. В прототипе — попадание / идеальное попадание в зелёную зону.",
+   "formats": {
+    "ogg": {
+     "path": "sfx/sfx_reactor_wire.ogg",
+     "duration_sec": 0.8,
+     "sample_rate": 48000,
+     "channels": 2,
+     "codec": "vorbis",
+     "bytes": 21199,
+     "bit_rate": 211990,
+     "loudness": {
+      "I_lufs": -33.3,
+      "TP_dbtp": -5.9,
+      "LRA_lu": 0.0
+     }
+    },
+    "mp3": {
+     "path": "sfx/sfx_reactor_wire.mp3",
+     "duration_sec": 0.84,
+     "sample_rate": 48000,
+     "channels": 2,
+     "codec": "mp3",
+     "bytes": 20780,
+     "bit_rate": 197904
+    }
+   },
+   "normalization": {
+    "method": "peak",
+    "loop_crossfade_80ms": false,
+    "targets": {
+     "I": -18.0,
+     "TP": -6.0
+    }
+   }
+  },
+  {
+   "id": "UI_CLICK",
+   "prio": "P0",
+   "kind": "ui",
+   "loop": false,
+   "style": "retro-synth",
+   "version": "v2",
+   "archived_v1": {
+    "ogg": "ui/_v1/ui_click.ogg",
+    "mp3": "ui/_v1/ui_click.mp3"
+   },
+   "generator": "elevenlabs_text_to_sound_v2",
+   "files": {
+    "ogg": "ui/ui_click.ogg",
+    "mp3": "ui/ui_click.mp3"
+   },
+   "use": "Ретро-синт клик кнопок (аналоговый тик, тёплый «калькулятор» 80-х).",
+   "formats": {
+    "ogg": {
+     "path": "ui/ui_click.ogg",
+     "duration_sec": 0.477,
+     "sample_rate": 48000,
+     "channels": 2,
+     "codec": "vorbis",
+     "bytes": 11724,
+     "bit_rate": 196586,
+     "loudness": {
+      "I_lufs": -15.3,
+      "TP_dbtp": -8.0,
+      "LRA_lu": 0.0
+     }
+    },
+    "mp3": {
+     "path": "ui/ui_click.mp3",
+     "duration_sec": 0.504,
+     "sample_rate": 48000,
+     "channels": 2,
+     "codec": "mp3",
+     "bytes": 12716,
+     "bit_rate": 201841
+    }
+   },
+   "normalization": {
+    "method": "peak",
+    "loop_crossfade_80ms": false,
+    "targets": {
+     "I": -18.0,
+     "TP": -8.0
+    }
+   }
+  },
+  {
+   "id": "UI_CLOSE",
+   "prio": "P0",
+   "kind": "ui",
+   "loop": false,
+   "style": "v1-soft-futuristic",
+   "files": {
+    "ogg": "ui/ui_close.ogg",
+    "mp3": "ui/ui_close.mp3"
+   },
+   "use": "Закрытие панели.",
+   "formats": {
+    "ogg": {
+     "path": "ui/ui_close.ogg",
+     "duration_sec": 0.637,
+     "sample_rate": 48000,
+     "channels": 2,
+     "codec": "vorbis",
+     "bytes": 13611,
+     "bit_rate": 170910,
+     "loudness": {
+      "I_lufs": -23.7,
+      "TP_dbtp": -8.1,
+      "LRA_lu": 0.0
+     }
+    },
+    "mp3": {
+     "path": "ui/ui_close.mp3",
+     "duration_sec": 0.672,
+     "sample_rate": 48000,
+     "channels": 2,
+     "codec": "mp3",
+     "bytes": 16748,
+     "bit_rate": 199380
+    }
+   },
+   "normalization": {
+    "method": "peak",
+    "loop_crossfade_80ms": false,
+    "targets": {
+     "I": -18.0,
+     "TP": -8.0
+    }
+   }
+  },
+  {
+   "id": "UI_ERROR",
+   "prio": "P0",
+   "kind": "ui",
+   "loop": false,
+   "style": "v1-soft-futuristic",
+   "files": {
+    "ogg": "ui/ui_error.ogg",
+    "mp3": "ui/ui_error.mp3"
+   },
+   "use": "Вежливая ошибка: не хватает кредитов, действие нельзя.",
+   "formats": {
+    "ogg": {
+     "path": "ui/ui_error.ogg",
+     "duration_sec": 0.677,
+     "sample_rate": 48000,
+     "channels": 2,
+     "codec": "vorbis",
+     "bytes": 13655,
+     "bit_rate": 161274,
+     "loudness": {
+      "I_lufs": -20.5,
+      "TP_dbtp": -8.0,
+      "LRA_lu": 0.0
+     }
+    },
+    "mp3": {
+     "path": "ui/ui_error.mp3",
+     "duration_sec": 0.72,
+     "sample_rate": 48000,
+     "channels": 2,
+     "codec": "mp3",
+     "bytes": 17900,
+     "bit_rate": 198888
+    }
+   },
+   "normalization": {
+    "method": "peak",
+    "loop_crossfade_80ms": false,
+    "targets": {
+     "I": -18.0,
+     "TP": -8.0
+    }
+   }
+  },
+  {
+   "id": "UI_NOTIFY",
+   "prio": "P0",
+   "kind": "ui",
+   "loop": false,
+   "style": "retro-synth",
+   "version": "v2",
+   "archived_v1": {
+    "ogg": "ui/_v1/ui_notify.ogg",
+    "mp3": "ui/_v1/ui_notify.mp3"
+   },
+   "generator": "elevenlabs_text_to_sound_v2",
+   "files": {
+    "ogg": "ui/ui_notify.ogg",
+    "mp3": "ui/ui_notify.mp3"
+   },
+   "use": "Ретро-синт уведомление: два мягких аналоговых тона с неоновым свечением.",
+   "formats": {
+    "ogg": {
+     "path": "ui/ui_notify.ogg",
+     "duration_sec": 0.893,
+     "sample_rate": 48000,
+     "channels": 2,
+     "codec": "vorbis",
+     "bytes": 16480,
+     "bit_rate": 147716,
+     "loudness": {
+      "I_lufs": -20.8,
+      "TP_dbtp": -7.9,
+      "LRA_lu": 0.0
+     }
+    },
+    "mp3": {
+     "path": "ui/ui_notify.mp3",
+     "duration_sec": 0.936,
+     "sample_rate": 48000,
+     "channels": 2,
+     "codec": "mp3",
+     "bytes": 23084,
+     "bit_rate": 197299
+    }
+   },
+   "normalization": {
+    "method": "peak",
+    "loop_crossfade_80ms": false,
+    "targets": {
+     "I": -18.0,
+     "TP": -8.0
+    }
+   }
+  },
+  {
+   "id": "UI_OPEN",
+   "prio": "P0",
+   "kind": "ui",
+   "loop": false,
+   "style": "v1-soft-futuristic",
+   "files": {
+    "ogg": "ui/ui_open.ogg",
+    "mp3": "ui/ui_open.mp3"
+   },
+   "use": "Открытие панели: магазин, чат, карта, меню.",
+   "formats": {
+    "ogg": {
+     "path": "ui/ui_open.ogg",
+     "duration_sec": 0.677,
+     "sample_rate": 48000,
+     "channels": 2,
+     "codec": "vorbis",
+     "bytes": 14582,
+     "bit_rate": 172223,
+     "loudness": {
+      "I_lufs": -19.5,
+      "TP_dbtp": -8.2,
+      "LRA_lu": 0.0
+     }
+    },
+    "mp3": {
+     "path": "ui/ui_open.mp3",
+     "duration_sec": 0.72,
+     "sample_rate": 48000,
+     "channels": 2,
+     "codec": "mp3",
+     "bytes": 17900,
+     "bit_rate": 198888
+    }
+   },
+   "normalization": {
+    "method": "peak",
+    "loop_crossfade_80ms": false,
+    "targets": {
+     "I": -18.0,
+     "TP": -8.0
+    }
+   }
+  },
+  {
+   "id": "UI_PURCHASE",
+   "prio": "P0",
+   "kind": "ui",
+   "loop": false,
+   "style": "retro-synth",
+   "version": "v2",
+   "archived_v1": {
+    "ogg": "ui/_v1/ui_purchase.ogg",
+    "mp3": "ui/_v1/ui_purchase.mp3"
+   },
+   "generator": "elevenlabs_text_to_sound_v2",
+   "files": {
+    "ogg": "ui/ui_purchase.ogg",
+    "mp3": "ui/ui_purchase.mp3"
+   },
+   "use": "Ретро-синт подтверждение покупки: короткий арпеджио-блик, не слот-машина.",
+   "formats": {
+    "ogg": {
+     "path": "ui/ui_purchase.ogg",
+     "duration_sec": 0.997,
+     "sample_rate": 48000,
+     "channels": 2,
+     "codec": "vorbis",
+     "bytes": 18180,
+     "bit_rate": 145862,
+     "loudness": {
+      "I_lufs": -23.1,
+      "TP_dbtp": -7.7,
+      "LRA_lu": 0.0
+     }
+    },
+    "mp3": {
+     "path": "ui/ui_purchase.mp3",
+     "duration_sec": 1.032,
+     "sample_rate": 48000,
+     "channels": 2,
+     "codec": "mp3",
+     "bytes": 25388,
+     "bit_rate": 196806
+    }
+   },
+   "normalization": {
+    "method": "peak",
+    "loop_crossfade_80ms": false,
+    "targets": {
+     "I": -18.0,
+     "TP": -8.0
+    }
+   }
+  }
+ ]
+}
