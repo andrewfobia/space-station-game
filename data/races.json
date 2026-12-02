@@ -1,0 +1,9 @@
+{
+  "races": [
+    { "id": "human",  "name": "Человек",  "skin": "#f2c28e", "suit": "#3b6fd6", "hair": "#4a90e2" },
+    { "id": "alien",  "name": "Пришелец", "skin": "#b58cff", "suit": "#6a4fb3", "hair": "#b58cff" },
+    { "id": "robot",  "name": "Робот",    "skin": "#c3ccd6", "suit": "#58667a", "hair": "#c3ccd6" },
+    { "id": "lizard", "name": "Ящер",     "skin": "#7cc04b", "suit": "#8a5a2b", "hair": "#7cc04b" },
+    { "id": "cyborg", "name": "Киборг",   "skin": "#e0a07a", "suit": "#b03a48", "hair": "#2b2b2b" }
+  ]
+}

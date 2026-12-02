@@ -1,0 +1,10 @@
+{
+  "_comment": "slot: hat | visor | suit. style.kind: glass | star | visor | suit. price — в кредитах.",
+  "items": [
+    { "id": "helmet_glass", "name": "Шлем-аквариум",       "slot": "hat",   "price": 60,  "style": { "kind": "glass", "color": "#bfe9ff" } },
+    { "id": "visor_neon",   "name": "Неоновый визор",       "slot": "visor", "price": 90,  "style": { "kind": "visor", "color": "#00f0ff" } },
+    { "id": "antenna_star", "name": "Антенна со звездой",  "slot": "hat",   "price": 120, "style": { "kind": "star",  "color": "#ffd84a" } },
+    { "id": "suit_gold",    "name": "Золотой скафандр",     "slot": "suit",  "price": 200, "style": { "kind": "suit",  "color": "#f5c542" } }
+  ],
+  "slots": { "hat": "Головной убор", "visor": "Визор", "suit": "Костюм" }
+}
