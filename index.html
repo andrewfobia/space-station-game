@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#070b16">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg">
+  <link rel="stylesheet" href="styles.css">
+  <title>Космическая станция</title>
+</head>
+<body>
+  <div id="app">
+    <canvas id="game"></canvas>
+
+    <div id="hud">
+      <div id="hudTop">
+        <div id="credits" class="pill"><span class="coin"></span><b id="creditsVal">0</b><span class="cr">Cr</span></div>
+        <div id="hudBtns">
+          <button id="btnChat" class="btn">Чат</button>
+          <button id="btnMenu" class="btn">Меню</button>
+        </div>
+      </div>
+      <div id="feed"></div>
+      <div id="toasts"></div>
+      <button id="btnUse" class="use" hidden><span>Использовать</span><small id="useLabel"></small></button>
+    </div>
+
+    <div id="chatPanel" hidden>
+      <div id="chatLog"></div>
+      <form id="chatForm" autocomplete="off">
+        <input id="chatInput" placeholder="Сообщение…" enterkeyhint="send">
+        <button class="btn ok" type="submit">Отпр.</button>
+        <button class="btn ghost" type="button" id="chatClose">×</button>
+      </form>
+    </div>
+
+    <div id="modalRoot"></div>
+    <div id="loading">Загрузка станции…</div>
+  </div>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
