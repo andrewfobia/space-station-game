@@ -1,109 +1,100 @@
-// Отрисовка персонажа: спрайт из манифеста (player_<раса>) или программный плейсхолдер. Точка (x,y) — ноги.
+// Отрисовка персонажа из арта ХудожникаСтанции: стоя (idle_<раса>), ходьба (walk_<раса>, 6 кадров), эмоции (emo_<раса>_<вид>).
+// Точка (x,y) — ноги. Размер: CHAR_H * ch.sc (sc — масштаб глубины, выставляет рендерер). Зеркало по ch.face.
 import { catalog } from './catalog.js';
+import { CHAR_H } from '../core/config.js';
 import { shade, TAU } from '../core/util.js';
 
-const DIR_ROW = { down: 0, left: 1, right: 2, up: 3 };
+export const EMOTES = {
+  wave:  { kind: 'happy',     icon: 'icon_gesture_wave',  label: 'Помахать' },
+  bow:   { kind: 'shy',       icon: 'icon_gesture_bow',   label: 'Поклон' },
+  point: { kind: 'surprised', icon: 'icon_gesture_point', label: 'Показать' },
+  dance: { kind: 'happy',     icon: 'icon_gesture_dance', label: 'Танец' },
+};
+const WALK_FPS = 9;
 
 function rr(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
-
 function star(ctx, cx, cy, R) {
   ctx.beginPath();
-  for (let i = 0; i < 10; i++) {
-    const a = -Math.PI / 2 + (i * Math.PI) / 5, r = i % 2 ? R * 0.45 : R;
-    ctx.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
-  }
+  for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + (i * Math.PI) / 5, r = i % 2 ? R * 0.45 : R; ctx.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); }
   ctx.closePath(); ctx.fill();
 }
 
-/** Косметика поверх головы (общая для спрайтов и плейсхолдеров). headY — центр головы, off — сдвиг взгляда. */
-function drawCosmetics(ctx, ch, x, headY, off, r, bob) {
+/** Косметика поверх головы спрайта. Голова в арте: центр ≈ 22% высоты сверху, радиус ≈ 19% высоты. */
+function drawCosmetics(ctx, ch, H) {
   const hat = catalog.items[ch.equipped.hat], visor = catalog.items[ch.equipped.visor];
-  if (visor && ch.dir !== 'up') {
-    ctx.fillStyle = visor.style.color; ctx.globalAlpha = 0.85;
-    rr(ctx, x - r * 0.9 + off, headY - 2.5 - bob, r * 1.8, 5, 2); ctx.fill(); ctx.globalAlpha = 1;
+  const cx = 0, cy = -H * 0.78, r = H * 0.19;
+  if (visor) {
+    ctx.fillStyle = visor.style.color; ctx.globalAlpha = 0.8;
+    rr(ctx, cx - r * 0.95, cy + r * 0.05, r * 1.9, r * 0.38, r * 0.15); ctx.fill(); ctx.globalAlpha = 1;
+    ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = Math.max(1, H * 0.006); ctx.stroke();
   }
   if (hat?.style.kind === 'glass') {
-    ctx.fillStyle = 'rgba(190,235,255,.2)'; ctx.strokeStyle = 'rgba(225,246,255,.9)'; ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.arc(x, headY - bob, r + 3.5, 0, TAU); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = 'rgba(190,235,255,.18)'; ctx.strokeStyle = 'rgba(225,246,255,.95)'; ctx.lineWidth = Math.max(1.5, H * 0.012);
+    ctx.beginPath(); ctx.arc(cx, cy + r * 0.1, r * 1.32, 0, TAU); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.beginPath(); ctx.arc(cx, cy + r * 0.1, r * 1.1, Math.PI * 1.15, Math.PI * 1.45); ctx.stroke();
   } else if (hat?.style.kind === 'star') {
-    ctx.strokeStyle = '#9aa7b8'; ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.moveTo(x, headY - r - bob + 1); ctx.lineTo(x, headY - r - 8 - bob); ctx.stroke();
-    ctx.fillStyle = hat.style.color; star(ctx, x, headY - r - 10 - bob, 5);
+    ctx.strokeStyle = '#9aa7b8'; ctx.lineWidth = Math.max(1.5, H * 0.012);
+    ctx.beginPath(); ctx.moveTo(cx, cy - r * 0.95); ctx.lineTo(cx, cy - r * 1.6); ctx.stroke();
+    ctx.fillStyle = hat.style.color; star(ctx, cx, cy - r * 1.85, r * 0.42);
   }
 }
 
-function drawSprite(ctx, ch, assets, t, key) {
-  const img = assets.get(key), m = assets.getMeta(key);
-  const bob = ch.moving ? Math.abs(Math.sin(t * 12)) * 2 : 0;
+function drawPlaceholder(ctx, ch, H) { // если арт не загрузился
+  const race = catalog.races[ch.race] || catalog.raceList[0] || { skin: '#ccc', suit: '#58a' };
+  ctx.fillStyle = race.suit; rr(ctx, -H * 0.17, -H * 0.55, H * 0.34, H * 0.55, H * 0.08); ctx.fill();
+  ctx.fillStyle = race.skin; ctx.beginPath(); ctx.arc(0, -H * 0.7, H * 0.17, 0, TAU); ctx.fill();
+  ctx.fillStyle = '#111'; ctx.fillRect(-H * 0.07, -H * 0.72, H * 0.03, H * 0.04); ctx.fillRect(H * 0.04, -H * 0.72, H * 0.03, H * 0.04);
+}
+
+export function drawCharacter(ctx, ch, assets, t = 0) {
+  const sc = ch.sc || 1, H = CHAR_H * sc, e = ch.emote;
+  const kind = e ? (EMOTES[e.anim]?.kind || e.kind) : null;
   const suit = catalog.items[ch.equipped.suit];
-  // тень (и «аура» костюма, если надет цветной скафандр)
-  ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(ch.x, ch.y, 11, 4.5, 0, 0, TAU); ctx.fill();
-  if (suit) { ctx.strokeStyle = suit.style.color; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(ch.x, ch.y, 13, 5.5, 0, 0, TAU); ctx.stroke(); }
-  let dw, dh;
-  if (m.frameW) { // лист кадров: строки — направления (вниз, влево, вправо, вверх), столбцы — шаг
-    const cols = Math.floor(img.width / m.frameW);
-    const col = ch.moving && cols > 1 ? 1 + (Math.floor(t * 8) % (cols - 1)) : 0;
-    dh = m.drawHeight || m.frameH; dw = (m.frameW / m.frameH) * dh;
-    ctx.drawImage(img, col * m.frameW, DIR_ROW[ch.dir] * m.frameH, m.frameW, m.frameH, ch.x - dw / 2, ch.y - dh - bob, dw, dh);
-  } else { // одиночная картинка: зеркалим при движении влево
-    dh = m.drawHeight || img.height; dw = (img.width / img.height) * dh;
-    ctx.save(); ctx.translate(ch.x, ch.y - bob);
-    if (m.flipByDir && ch.dir === 'left') ctx.scale(-1, 1);
-    ctx.drawImage(img, -dw / 2, -dh, dw, dh); ctx.restore();
+  // тень (и кольцо цветного скафандра)
+  ctx.fillStyle = 'rgba(0,0,0,.38)'; ctx.beginPath(); ctx.ellipse(ch.x, ch.y, H * 0.26, H * 0.05, 0, 0, TAU); ctx.fill();
+  if (suit) { ctx.strokeStyle = suit.style.color; ctx.globalAlpha = 0.9; ctx.lineWidth = Math.max(1.5, H * 0.012); ctx.beginPath(); ctx.ellipse(ch.x, ch.y, H * 0.3, H * 0.06, 0, 0, TAU); ctx.stroke(); ctx.globalAlpha = 1; }
+
+  ctx.save();
+  ctx.translate(ch.x, ch.y);
+  // анимация жеста (тело — готовый спрайт эмоции, поэтому жест = покачивание/прыжок/поклон всего спрайта)
+  let rot = 0, hop = 0, sy = 1;
+  if (e && !ch.moving) {
+    const k = e.t;
+    if (e.anim === 'wave') rot = Math.sin(k * 11) * 0.09;
+    else if (e.anim === 'dance') { hop = Math.abs(Math.sin(k * 7)) * H * 0.05; rot = Math.sin(k * 7) * 0.12; }
+    else if (e.anim === 'bow') rot = Math.sin(Math.min(1, k / 1.2) * Math.PI) * 0.38 * ch.face;
+    else if (e.anim === 'point') sy = 1 + Math.abs(Math.sin(k * 6)) * 0.04;
+  } else if (ch.moving) hop = Math.abs(Math.sin(ch.animT * WALK_FPS * 0.5 * Math.PI)) * H * 0.012;
+  else sy = 1 + Math.sin(ch.animT * 2.2) * 0.008; // дыхание
+  ctx.translate(0, -hop); ctx.rotate(rot); ctx.scale(ch.face * 1, sy);
+
+  const emoImg = kind && !ch.moving ? assets.get(`emo_${ch.race}_${kind}`) : null;
+  const walk = ch.moving ? assets.get('walk_' + ch.race) : null;
+  const idle = assets.get('idle_' + ch.race);
+  const w = H * (256 / 384);
+  if (emoImg) ctx.drawImage(emoImg, -w / 2, -H, w, H);
+  else if (walk) {
+    const m = assets.getMeta('walk_' + ch.race), fw = m.frameW || 256, fh = m.frameH || 384;
+    const f = Math.floor(ch.animT * WALK_FPS) % (m.frames || 6);
+    ctx.drawImage(walk, f * fw, 0, fw, fh, -w / 2, -H, w, H);
+  } else if (idle) ctx.drawImage(idle, -w / 2, -H, w, H);
+  else drawPlaceholder(ctx, ch, H);
+  ctx.scale(ch.face, 1); // косметика симметрична — рисуем без зеркала
+  drawCosmetics(ctx, ch, H);
+  ctx.restore();
+  ch.topY = H + 2;
+
+  if (e && assets.get(EMOTES[e.anim]?.icon)) { // значок жеста над головой, всплывает и гаснет
+    const ic = assets.get(EMOTES[e.anim].icon), s = 30, a = Math.min(1, (3 - e.t) * 2, e.t * 5);
+    ctx.globalAlpha = Math.max(0, a); ctx.drawImage(ic, ch.x + H * 0.2, ch.y - H - 4 - Math.min(10, e.t * 30), s, s); ctx.globalAlpha = 1;
   }
-  ch.topY = dh + 4;
-  drawCosmetics(ctx, ch, ch.x, ch.y - dh * 0.74, ch.dir === 'left' ? -1 : ch.dir === 'right' ? 1 : 0, dh * 0.17, bob);
 }
 
-function drawPlaceholder(ctx, ch, t) {
-  const race = catalog.races[ch.race] || catalog.raceList[0];
-  const suitItem = catalog.items[ch.equipped.suit];
-  const suit = suitItem ? suitItem.style.color : race.suit;
-  const { x, y } = ch, moving = ch.moving, dir = ch.dir;
-  const bob = moving ? Math.abs(Math.sin(t * 12)) * 1.5 : 0;
-  const sw = moving ? Math.sin(t * 12) * 3 : 0;
-  const off = dir === 'left' ? -2.5 : dir === 'right' ? 2.5 : 0;
-  ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(x, y, 10, 4, 0, 0, TAU); ctx.fill();
-  if (ch.race === 'lizard') { // хвост
-    ctx.strokeStyle = race.skin; ctx.lineWidth = 4; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(x, y - 9); ctx.quadraticCurveTo(x + (dir === 'left' ? 12 : -12), y - 2 + sw, x + (dir === 'left' ? 16 : -16), y - 8); ctx.stroke();
-  }
-  ctx.fillStyle = shade(suit, -45); // ноги
-  ctx.fillRect(x - 6, y - 9 - Math.max(0, sw), 5, 9); ctx.fillRect(x + 1, y - 9 - Math.max(0, -sw), 5, 9);
-  ctx.fillStyle = suit; rr(ctx, x - 8, y - 23 - bob, 16, 16, 5); ctx.fill(); // тело
-  ctx.fillStyle = shade(suit, 55); ctx.fillRect(x - 8, y - 13 - bob, 16, 2.5);
-  ctx.fillStyle = race.skin; ctx.beginPath(); ctx.arc(x - 9.5, y - 15 - bob, 2.6, 0, TAU); ctx.arc(x + 9.5, y - 15 - bob, 2.6, 0, TAU); ctx.fill(); // руки
-  const hy = y - 28 - bob; // центр головы
-  ctx.fillStyle = race.skin;
-  if (ch.race === 'robot') { rr(ctx, x - 8, hy - 8, 16, 15, 4); ctx.fill(); ctx.strokeStyle = '#7b8798'; ctx.lineWidth = 1.5; ctx.stroke(); }
-  else if (ch.race === 'alien') { ctx.beginPath(); ctx.ellipse(x, hy, 8, 9, 0, 0, TAU); ctx.fill(); }
-  else { ctx.beginPath(); ctx.arc(x, hy, 8, 0, TAU); ctx.fill(); }
-  // особенности расы
-  if (ch.race === 'human' || ch.race === 'cyborg') { ctx.fillStyle = race.hair; ctx.beginPath(); ctx.arc(x, hy - 1, 8.5, Math.PI, TAU); ctx.fill(); }
-  if (ch.race === 'alien') { ctx.strokeStyle = race.skin; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x - 4, hy - 8); ctx.lineTo(x - 6, hy - 14); ctx.moveTo(x + 4, hy - 8); ctx.lineTo(x + 6, hy - 14); ctx.stroke(); ctx.fillStyle = '#ffe14a'; ctx.beginPath(); ctx.arc(x - 6, hy - 14, 1.8, 0, TAU); ctx.arc(x + 6, hy - 14, 1.8, 0, TAU); ctx.fill(); }
-  if (ch.race === 'robot') { ctx.strokeStyle = '#7b8798'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(x, hy - 8); ctx.lineTo(x, hy - 13); ctx.stroke(); ctx.fillStyle = '#ff5a5a'; ctx.beginPath(); ctx.arc(x, hy - 13, 2, 0, TAU); ctx.fill(); }
-  if (ch.race === 'lizard') { ctx.fillStyle = shade(race.skin, -40); for (let i = -1; i <= 1; i++) { ctx.beginPath(); ctx.moveTo(x + i * 4 - 2, hy - 7); ctx.lineTo(x + i * 4, hy - 12); ctx.lineTo(x + i * 4 + 2, hy - 7); ctx.fill(); } }
-  if (dir !== 'up') { // глаза
-    const ey = hy + 0.5;
-    if (ch.race === 'robot') { ctx.fillStyle = '#34e0ff'; ctx.fillRect(x - 6 + off, ey - 2, 12, 3.5); }
-    else if (ch.race === 'alien') { ctx.fillStyle = '#10051f'; ctx.beginPath(); ctx.ellipse(x - 3.5 + off, ey, 2.4, 3.4, 0.3, 0, TAU); ctx.ellipse(x + 3.5 + off, ey, 2.4, 3.4, -0.3, 0, TAU); ctx.fill(); }
-    else if (ch.race === 'lizard') { ctx.fillStyle = '#ffd84a'; ctx.beginPath(); ctx.arc(x - 3.5 + off, ey, 2.2, 0, TAU); ctx.arc(x + 3.5 + off, ey, 2.2, 0, TAU); ctx.fill(); ctx.fillStyle = '#111'; ctx.fillRect(x - 4 + off, ey - 2, 1, 4); ctx.fillRect(x + 3 + off, ey - 2, 1, 4); }
-    else { ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(x - 3 + off, ey, 1.4, 0, TAU); ctx.arc(x + 3 + off, ey, 1.4, 0, TAU); ctx.fill(); if (ch.race === 'cyborg') { ctx.fillStyle = '#ff2a3a'; ctx.beginPath(); ctx.arc(x + 3 + off, ey, 2.4, 0, TAU); ctx.fill(); } }
-  }
-  ch.topY = 40;
-  drawCosmetics(ctx, ch, x, hy, off, 8, 0);
-}
-
-export function drawCharacter(ctx, ch, assets, t) {
-  const key = 'player_' + ch.race;
-  if (assets.has(key)) drawSprite(ctx, ch, assets, t, key); else drawPlaceholder(ctx, ch, t);
-}
-
-/** Имя над головой. */
+/** Имя над головой (размер в единицах сцены, не зависит от глубины). */
 export function drawNameTag(ctx, ch, color = '#fff') {
-  ctx.font = 'bold 9px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-  ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.75)'; ctx.fillStyle = color;
-  const y = ch.y - (ch.topY || 40) - 2;
+  ctx.font = 'bold 13px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(0,0,0,.8)'; ctx.fillStyle = color;
+  const y = ch.y - (ch.topY || 150) - 3;
   ctx.strokeText(ch.name, ch.x, y); ctx.fillText(ch.name, ch.x, y);
 }
 
@@ -111,16 +102,17 @@ export function drawNameTag(ctx, ch, color = '#fff') {
 export function drawBubble(ctx, ch) {
   const b = ch.bubble; if (!b) return;
   const fade = b.t < 0.2 ? b.t / 0.2 : b.t > b.life - 0.5 ? Math.max(0, (b.life - b.t) / 0.5) : 1;
-  ctx.font = '11px system-ui, sans-serif';
-  const maxW = 110, words = b.text.split(/\s+/), lines = []; let cur = '';
+  ctx.font = '14px system-ui, sans-serif';
+  const maxW = 150, words = b.text.split(/\s+/), lines = []; let cur = '';
   for (const w of words) { const test = cur ? cur + ' ' + w : w; if (ctx.measureText(test).width > maxW && cur) { lines.push(cur); cur = w; } else cur = test; }
   lines.push(cur);
-  const w = Math.min(maxW + 12, Math.max(...lines.map((l) => ctx.measureText(l).width)) + 12), lh = 13, h = lines.length * lh + 8;
-  const bx = ch.x - w / 2, by = ch.y - (ch.topY || 40) - 16 - h;
+  const w = Math.min(maxW + 16, Math.max(...lines.map((l) => ctx.measureText(l).width)) + 16), lh = 17, h = lines.length * lh + 10;
+  const cx = Math.max(w / 2 + 4, Math.min(540 - w / 2 - 4, ch.x)); // не вылезает за край сцены
+  const bx = cx - w / 2, by = ch.y - (ch.topY || 150) - 22 - h;
   ctx.globalAlpha = fade;
-  ctx.fillStyle = 'rgba(255,255,255,.96)'; rr(ctx, bx, by, w, h, 7); ctx.fill();
-  ctx.beginPath(); ctx.moveTo(ch.x - 4, by + h - 0.5); ctx.lineTo(ch.x + 4, by + h - 0.5); ctx.lineTo(ch.x, by + h + 5); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.97)'; rr(ctx, bx, by, w, h, 9); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(ch.x - 5, by + h - 0.5); ctx.lineTo(ch.x + 5, by + h - 0.5); ctx.lineTo(ch.x, by + h + 7); ctx.fill();
   ctx.fillStyle = '#16203a'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-  lines.forEach((l, i) => ctx.fillText(l, ch.x, by + 4 + i * lh + 1));
+  lines.forEach((l, i) => ctx.fillText(l, cx, by + 5 + i * lh + 1));
   ctx.globalAlpha = 1;
 }

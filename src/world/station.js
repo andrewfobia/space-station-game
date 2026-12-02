@@ -1,127 +1,156 @@
-// Станция: тайловая сетка (проходимость, твёрдые предметы), терминалы, коллизии, поиск пути для ботов.
-import { TILE } from '../core/config.js';
+// Станция = набор сцен. В каждой: выпуклый пол (многоугольник), препятствия, зоны выхода, терминалы.
+// Все координаты — в единицах сцены (см. SCENE_W/H). Глубина: чем выше по экрану, тем меньше персонаж.
+import { FOOT_MARGIN } from '../core/config.js';
+import { clamp } from '../core/util.js';
 
-export const MARGIN = 6; // пустые тайлы космоса вокруг станции
+function inPoly(poly, x, y) { // выпуклый (и вообще простой) многоугольник, чётно-нечётное правило
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, yi] = poly[i], [xj, yj] = poly[j];
+    if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+function nearestOnSegment(ax, ay, bx, by, px, py) {
+  const dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy || 1;
+  const t = clamp(((px - ax) * dx + (py - ay) * dy) / l2, 0, 1);
+  return [ax + dx * t, ay + dy * t];
+}
 
 export class Station {
-  static async load(url = 'data/modules.json') {
-    return new Station(await (await fetch(url)).json());
-  }
+  static async load(url = 'data/scenes.json') { return new Station(await (await fetch(url)).json()); }
 
   constructor(data) {
     this.data = data;
-    const rects = [...data.modules.map((m) => m.rect), ...data.corridors];
-    const minX = Math.min(...rects.map((r) => r.x)), minY = Math.min(...rects.map((r) => r.y));
-    const maxX = Math.max(...rects.map((r) => r.x + r.w)), maxY = Math.max(...rects.map((r) => r.y + r.h));
-    this.ox = MARGIN - minX; this.oy = MARGIN - minY;
-    this.cols = maxX - minX + MARGIN * 2; this.rows = maxY - minY + MARGIN * 2;
-    this.width = this.cols * TILE; this.height = this.rows * TILE;
-
-    const n = this.cols * this.rows;
-    this.walk = new Uint8Array(n);          // 1 — пол
-    this.solid = new Uint8Array(n);         // 1 — занято предметом
-    this.zone = new Int16Array(n).fill(-1); // индекс модуля, -1 — коридор/пусто
-
-    const fill = (r, fn) => { for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) fn((y + this.oy) * this.cols + (x + this.ox)); };
-    this.modules = data.modules.map((m, i) => {
-      fill(m.rect, (k) => { this.walk[k] = 1; this.zone[k] = i; });
-      return { ...m, index: i, px: this.#rectPx(m.rect) };
-    });
-    this.corridors = data.corridors.map((c) => { fill(c, (k) => { this.walk[k] = 1; }); return { ...c, px: this.#rectPx(c) }; });
-
-    // Предметы интерьера; твёрдые закрывают тайлы
-    this.props = [];
-    for (const m of this.modules) for (const p of m.props || []) {
-      this.props.push({ ...p, moduleId: m.id, px: this.#rectPx(p) });
-      if (p.solid) fill(p, (k) => { this.solid[k] = 1; });
+    this.width = data.size.w; this.height = data.size.h;
+    this.scenes = new Map();
+    for (const s of data.scenes) {
+      this.scenes.set(s.id, {
+        ...s, blockers: s.blockers || [], exits: (s.exits || []).map((e) => ({ ...e, scene: s.id })),
+        terminals: (s.terminals || []).map((t) => ({ ...t, scene: s.id, color: s.accent })),
+      });
     }
-    // Терминалы
-    this.terminals = [];
-    for (const m of this.modules) for (const t of m.terminals || [])
-      this.terminals.push({ ...t, moduleId: m.id, color: m.accent, px: (t.x + this.ox) * TILE, py: (t.y + this.oy) * TILE });
-    this.spawn = { x: (data.spawn.x + this.ox) * TILE, y: (data.spawn.y + this.oy) * TILE };
+    this.spawn = { ...data.spawn };
+  }
+  scene(id) { return this.scenes.get(id); }
+  get terminals() { return [...this.scenes.values()].flatMap((s) => s.terminals); }
+  get exits() { return [...this.scenes.values()].flatMap((s) => s.exits); }
+
+  /** Масштаб персонажа на высоте y (глубина). */
+  depth(scene, y) {
+    const [a, b] = scene.scaleRange, t = clamp((y - scene.floorTop) / (this.height - scene.floorTop), 0, 1);
+    return a + (b - a) * t;
   }
 
-  #rectPx(r) { return { x: (r.x + this.ox) * TILE, y: (r.y + this.oy) * TILE, w: r.w * TILE, h: r.h * TILE }; }
-
-  // ---- сетка ----
-  idx(tx, ty) { return ty * this.cols + tx; }
-  inBounds(tx, ty) { return tx >= 0 && ty >= 0 && tx < this.cols && ty < this.rows; }
-  isFloor(tx, ty) { return this.inBounds(tx, ty) && this.walk[this.idx(tx, ty)] === 1; }
-  isSolid(tx, ty) { return !this.isFloor(tx, ty) || this.solid[this.idx(tx, ty)] === 1; }
-
-  /** Пересекается ли бокс радиуса r вокруг (x,y) со стеной/предметом. */
-  blocked(x, y, r) {
-    const x0 = Math.floor((x - r) / TILE), x1 = Math.floor((x + r) / TILE);
-    const y0 = Math.floor((y - r) / TILE), y1 = Math.floor((y + r) / TILE);
-    for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) if (this.isSolid(tx, ty)) return true;
-    return false;
-  }
-
-  /** Сдвиг сущности по осям раздельно — скольжение вдоль стен. */
-  move(ent, dx, dy, r) {
-    if (!this.blocked(ent.x + dx, ent.y, r)) ent.x += dx;
-    if (!this.blocked(ent.x, ent.y + dy, r)) ent.y += dy;
-  }
-
-  /** Модуль в точке (null — коридор). */
-  moduleAt(x, y) {
-    const tx = Math.floor(x / TILE), ty = Math.floor(y / TILE);
-    if (!this.inBounds(tx, ty)) return null;
-    const z = this.zone[this.idx(tx, ty)];
-    return z >= 0 ? this.modules[z] : null;
-  }
-
-  nearestTerminal(x, y, radius) {
-    let best = null, bd = radius;
-    for (const t of this.terminals) { const d = Math.hypot(t.px - x, t.py - y); if (d <= bd) { bd = d; best = t; } }
-    return best;
-  }
-
-  // ---- навигация ботов ----
-  randomPoint(rng = Math.random, r = 10) {
-    for (let i = 0; i < 50; i++) {
-      const m = this.modules[Math.floor(rng() * this.modules.length)];
-      const x = m.px.x + rng() * m.px.w, y = m.px.y + rng() * m.px.h;
-      if (!this.blocked(x, y, r)) return { x, y };
+  /** Можно ли стоять ногами в точке (внутри пола, не в препятствии). */
+  walkable(scene, x, y, margin = FOOT_MARGIN) {
+    if (!inPoly(scene.floor, x, y)) return false;
+    // отступ от краёв пола — проверяем 4 точки вокруг (края экрана/низ оставляем открытыми для выходов)
+    for (const [dx, dy] of [[margin, 0], [-margin, 0], [0, -margin]]) {
+      const px = x + dx, py = y + dy;
+      if (px < 0 || px > this.width) continue;
+      if (!inPoly(scene.floor, px, py)) return false;
     }
-    return { ...this.spawn };
-  }
-
-  lineClear(x0, y0, x1, y1, r) {
-    const steps = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 6);
-    for (let i = 1; i <= steps; i++) { const t = i / steps; if (this.blocked(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, r)) return false; }
+    for (const b of scene.blockers) {
+      if (b.ellipse) { const [cx, cy, rx, ry] = b.ellipse; if (((x - cx) / (rx + margin)) ** 2 + ((y - cy) / (ry + margin * 0.6)) ** 2 < 1) return false; }
+      else if (b.rect) { const [rx, ry, rw, rh] = b.rect; if (x > rx - margin && x < rx + rw + margin && y > ry - margin && y < ry + rh + margin) return false; }
+    }
     return true;
   }
 
-  /** BFS по тайлам + упрощение пути (натяжение нити). Возвращает массив точек или []. */
-  findPath(x0, y0, x1, y1, r = 10) {
-    const sx = Math.floor(x0 / TILE), sy = Math.floor(y0 / TILE), ex = Math.floor(x1 / TILE), ey = Math.floor(y1 / TILE);
-    if (this.isSolid(ex, ey) || this.isSolid(sx, sy)) return [];
-    const prev = new Int32Array(this.cols * this.rows).fill(-1);
-    const s = this.idx(sx, sy), e = this.idx(ex, ey);
-    const q = [s]; prev[s] = s;
-    for (let h = 0; h < q.length && prev[e] < 0; h++) {
-      const c = q[h], cx = c % this.cols, cy = (c / this.cols) | 0;
-      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-        const nx = cx + dx, ny = cy + dy;
-        if (this.isSolid(nx, ny)) continue;
-        const k = this.idx(nx, ny);
-        if (prev[k] < 0) { prev[k] = c; q.push(k); }
+  /** Сдвиг по осям раздельно — скольжение вдоль краёв пола и препятствий. */
+  move(scene, ent, dx, dy) {
+    if (this.walkable(scene, ent.x + dx, ent.y)) ent.x += dx;
+    if (this.walkable(scene, ent.x, ent.y + dy)) ent.y += dy;
+  }
+
+  /** Ближайшая проходимая точка к (x,y) — для тапа вне пола. */
+  clampToFloor(scene, x, y) {
+    x = clamp(x, 0, this.width); y = clamp(y, 0, this.height);
+    if (this.walkable(scene, x, y)) return [x, y];
+    let best = null, bd = Infinity;
+    const poly = scene.floor;
+    for (let i = 0; i < poly.length; i++) {
+      const a = poly[i], b = poly[(i + 1) % poly.length];
+      const [px, py] = nearestOnSegment(a[0], a[1], b[0], b[1], x, y);
+      const d = Math.hypot(px - x, py - y);
+      if (d < bd) { bd = d; best = [px, py]; }
+    }
+    // сдвигаем чуть внутрь пола, к центру
+    const cx = poly.reduce((s, p) => s + p[0], 0) / poly.length, cy = poly.reduce((s, p) => s + p[1], 0) / poly.length;
+    for (let k = 0; k <= 12; k++) {
+      const t = k / 12 * 0.1, px = best[0] + (cx - best[0]) * t, py = best[1] + (cy - best[1]) * t;
+      if (this.walkable(scene, px, py, 2)) return [px, py];
+    }
+    return best;
+  }
+
+  /** Зона выхода под ногами. */
+  exitAt(scene, x, y) {
+    for (const e of scene.exits) { const [rx, ry, rw, rh] = e.rect; if (x >= rx && x <= rx + rw && y >= ry && y <= ry + rh) return e; }
+    return null;
+  }
+  exitCenter(e) { const [rx, ry, rw, rh] = e.rect; return [rx + rw / 2, ry + rh / 2]; }
+
+  nearestTerminal(scene, x, y, radius) {
+    let best = null, bd = radius;
+    for (const t of scene.terminals) { const d = Math.hypot(t.x - x, (t.y - y) * 1.6); if (d <= bd) { bd = d; best = t; } }
+    return best;
+  }
+
+
+  /** Путь по сетке 15 ед. (A*-подобный BFS, 8 соседей) с упрощением по прямой видимости. Пусто — цели не достичь. */
+  findPath(scene, x0, y0, x1, y1) {
+    const [tx, ty] = this.clampToFloor(scene, x1, y1);
+    if (this.#clear(scene, x0, y0, tx, ty)) return [{ x: tx, y: ty }];
+    const G = 15, cols = Math.ceil(this.width / G) + 1, rows = Math.ceil(this.height / G) + 1;
+    const cx = (i) => Math.min(this.width, i * G), cy = (j) => Math.min(this.height, j * G);
+    const ok = (i, j) => this.walkable(scene, cx(i), cy(j), 3);
+    const near = (x, y) => {
+      let best = null, bd = Infinity;
+      const ci = Math.round(x / G), cj = Math.round(y / G);
+      for (let di = -3; di <= 3; di++) for (let dj = -3; dj <= 3; dj++) {
+        const i = ci + di, j = cj + dj; if (i < 0 || j < 0 || i >= cols || j >= rows || !ok(i, j)) continue;
+        const d = Math.hypot(cx(i) - x, cy(j) - y); if (d < bd) { bd = d; best = [i, j]; }
+      }
+      return best;
+    };
+    const s = near(x0, y0), g = near(tx, ty);
+    if (!s || !g) return [];
+    const key = (i, j) => j * cols + i, prev = new Map([[key(...s), -1]]), q = [s];
+    for (let h = 0; h < q.length; h++) {
+      const [i, j] = q[h];
+      if (i === g[0] && j === g[1]) break;
+      for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+        const a = i + di, b = j + dj, k = key(a, b);
+        if (a < 0 || b < 0 || a >= cols || b >= rows || prev.has(k) || !ok(a, b)) continue;
+        if (di && dj && (!ok(i + di, j) || !ok(i, j + dj))) continue;
+        prev.set(k, key(i, j)); q.push([a, b]);
       }
     }
-    if (prev[e] < 0) return [];
-    const tiles = [];
-    for (let c = e; c !== s; c = prev[c]) tiles.push(c);
-    tiles.reverse();
-    const pts = tiles.map((c) => ({ x: (c % this.cols + 0.5) * TILE, y: ((c / this.cols | 0) + 0.5) * TILE }));
-    pts[pts.length - 1] = { x: x1, y: y1 };
-    const out = []; let cur = { x: x0, y: y0 }, i = 0;
-    while (i < pts.length) {
-      let j = pts.length - 1;
-      while (j > i && !this.lineClear(cur.x, cur.y, pts[j].x, pts[j].y, r)) j--;
-      out.push(pts[j]); cur = pts[j]; i = j + 1;
+    if (!prev.has(key(...g))) return [];
+    const pts = []; for (let k = key(...g); k !== -1; k = prev.get(k)) pts.push({ x: cx(k % cols), y: cy(Math.floor(k / cols)) });
+    pts.reverse(); pts.push({ x: tx, y: ty });
+    const out = []; let ax = x0, ay = y0, i = 0;
+    while (i < pts.length) { // упрощение: идём к самой дальней видимой точке
+      let j = pts.length - 1; while (j > i && !this.#clear(scene, ax, ay, pts[j].x, pts[j].y)) j--;
+      out.push(pts[j]); ax = pts[j].x; ay = pts[j].y; i = j + 1;
     }
     return out;
+  }
+  #clear(scene, x0, y0, x1, y1) {
+    const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 8);
+    for (let i = 1; i <= n; i++) { const t = i / n; if (!this.walkable(scene, x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, 3)) return false; }
+    return true;
+  }
+
+  randomPoint(scene, rng = Math.random) {
+    const xs = scene.floor.map((p) => p[0]), ys = scene.floor.map((p) => p[1]);
+    const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+    for (let i = 0; i < 60; i++) {
+      const x = x0 + rng() * (x1 - x0), y = y0 + rng() * (y1 - y0);
+      if (this.walkable(scene, x, y, 14) && !this.exitAt(scene, x, y) && y < this.height - 40) return [x, y];
+    }
+    return [this.spawn.x, this.spawn.y];
   }
 }
