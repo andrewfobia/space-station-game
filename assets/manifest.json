@@ -1,0 +1,53 @@
+{
+  "_comment": "sprites — загружаются при старте (файлы должны существовать). planned — ключи, под которые художник может подложить PNG: положи файл по указанному пути и перенеси строку в sprites. Нет записи/файла — игра рисует плейсхолдер. См. README_RU.md.",
+  "version": 1,
+  "pixelArt": false,
+  "sprites": {
+    "player_human": {
+      "src": "assets/characters/char_human_small.png",
+      "drawHeight": 46,
+      "flipByDir": true
+    },
+    "player_alien": {
+      "src": "assets/characters/char_alien_small.png",
+      "drawHeight": 46,
+      "flipByDir": true
+    },
+    "player_robot": {
+      "src": "assets/characters/char_robot_small.png",
+      "drawHeight": 46,
+      "flipByDir": true
+    },
+    "player_lizard": {
+      "src": "assets/characters/char_lizard_small.png",
+      "drawHeight": 46,
+      "flipByDir": true
+    },
+    "player_cyborg": {
+      "src": "assets/characters/char_cyborg_small.png",
+      "drawHeight": 46,
+      "flipByDir": true
+    }
+  },
+  "planned": {
+    "tile_floor_hub": "assets/tiles/floor_hub.png",
+    "tile_floor_shop": "assets/tiles/floor_shop.png",
+    "tile_floor_games": "assets/tiles/floor_games.png",
+    "tile_floor_lounge": "assets/tiles/floor_lounge.png",
+    "tile_floor_corridor": "assets/tiles/floor_corridor.png",
+    "tile_wall": "assets/tiles/wall.png",
+    "terminal_info": "assets/props/terminal_info.png",
+    "terminal_shop": "assets/props/terminal_shop.png",
+    "terminal_minigame": "assets/props/terminal_minigame.png",
+    "prop_pillar": "assets/props/pillar.png",
+    "prop_plant": "assets/props/plant.png",
+    "prop_rug": "assets/props/rug.png",
+    "prop_shelf": "assets/props/shelf.png",
+    "prop_counter": "assets/props/counter.png",
+    "prop_crate": "assets/props/crate.png",
+    "prop_arcade": "assets/props/arcade.png",
+    "prop_reactor": "assets/props/reactor.png",
+    "prop_sofa": "assets/props/sofa.png",
+    "prop_table": "assets/props/table.png"
+  }
+}
