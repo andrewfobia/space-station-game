@@ -12,7 +12,7 @@ export function openShop({ modal, save, assets, toast, onAppearance }) {
   const preview = (item) => {
     const c = document.createElement('canvas'); c.width = 160; c.height = 200; c.className = 'preview';
     const g = c.getContext('2d'); g.scale(2, 2);
-    const ch = { x: 40, y: 92, sc: 0.46, face: 1, animT: 0, moving: false, emote: null, race: save.data.race, equipped: { hat: null, visor: null, suit: null, [item.slot]: item.id } };
+    const ch = { x: 40, y: 92, sc: 0.46, face: 1, animT: 0, view: 'front', moving: false, emote: null, race: save.data.race, equipped: { hat: null, visor: null, suit: null, [item.slot]: item.id } };
     drawCharacter(g, ch, assets, 0);
     return c;
   };
