@@ -1,6 +1,6 @@
 {
  "_comment": "Генерируется tools/optimize_assets.py из assets/. Ключ -> файл; нет файла — игра рисует упрощённый плейсхолдер.",
- "version": 2,
+ "version": 3,
  "images": {
   "bg_atrium": {
    "src": "gfx/bg/atrium.webp"
@@ -29,6 +29,24 @@
    "frameH": 384,
    "frames": 6
   },
+  "idle_human_side": {
+   "src": "gfx/char/idle_human_side.webp"
+  },
+  "walk_human_side": {
+   "src": "gfx/char/walk_human_side.webp",
+   "frameW": 256,
+   "frameH": 384,
+   "frames": 6
+  },
+  "idle_human_back": {
+   "src": "gfx/char/idle_human_back.webp"
+  },
+  "walk_human_back": {
+   "src": "gfx/char/walk_human_back.webp",
+   "frameW": 256,
+   "frameH": 384,
+   "frames": 6
+  },
   "emo_human_happy": {
    "src": "gfx/char/emo_human_happy.webp"
   },
@@ -38,11 +56,41 @@
   "emo_human_shy": {
    "src": "gfx/char/emo_human_shy.webp"
   },
+  "ges_human_wave": {
+   "src": "gfx/char/ges_human_wave.webp"
+  },
+  "ges_human_bow": {
+   "src": "gfx/char/ges_human_bow.webp"
+  },
+  "ges_human_dance": {
+   "src": "gfx/char/ges_human_dance.webp"
+  },
+  "ges_human_point": {
+   "src": "gfx/char/ges_human_point.webp"
+  },
   "idle_alien": {
    "src": "gfx/char/idle_alien.webp"
   },
   "walk_alien": {
    "src": "gfx/char/walk_alien.webp",
+   "frameW": 256,
+   "frameH": 384,
+   "frames": 6
+  },
+  "idle_alien_side": {
+   "src": "gfx/char/idle_alien_side.webp"
+  },
+  "walk_alien_side": {
+   "src": "gfx/char/walk_alien_side.webp",
+   "frameW": 256,
+   "frameH": 384,
+   "frames": 6
+  },
+  "idle_alien_back": {
+   "src": "gfx/char/idle_alien_back.webp"
+  },
+  "walk_alien_back": {
+   "src": "gfx/char/walk_alien_back.webp",
    "frameW": 256,
    "frameH": 384,
    "frames": 6
@@ -56,11 +104,41 @@
   "emo_alien_shy": {
    "src": "gfx/char/emo_alien_shy.webp"
   },
+  "ges_alien_wave": {
+   "src": "gfx/char/ges_alien_wave.webp"
+  },
+  "ges_alien_bow": {
+   "src": "gfx/char/ges_alien_bow.webp"
+  },
+  "ges_alien_dance": {
+   "src": "gfx/char/ges_alien_dance.webp"
+  },
+  "ges_alien_point": {
+   "src": "gfx/char/ges_alien_point.webp"
+  },
   "idle_robot": {
    "src": "gfx/char/idle_robot.webp"
   },
   "walk_robot": {
    "src": "gfx/char/walk_robot.webp",
+   "frameW": 256,
+   "frameH": 384,
+   "frames": 6
+  },
+  "idle_robot_side": {
+   "src": "gfx/char/idle_robot_side.webp"
+  },
+  "walk_robot_side": {
+   "src": "gfx/char/walk_robot_side.webp",
+   "frameW": 256,
+   "frameH": 384,
+   "frames": 6
+  },
+  "idle_robot_back": {
+   "src": "gfx/char/idle_robot_back.webp"
+  },
+  "walk_robot_back": {
+   "src": "gfx/char/walk_robot_back.webp",
    "frameW": 256,
    "frameH": 384,
    "frames": 6
@@ -74,11 +152,41 @@
   "emo_robot_shy": {
    "src": "gfx/char/emo_robot_shy.webp"
   },
+  "ges_robot_wave": {
+   "src": "gfx/char/ges_robot_wave.webp"
+  },
+  "ges_robot_bow": {
+   "src": "gfx/char/ges_robot_bow.webp"
+  },
+  "ges_robot_dance": {
+   "src": "gfx/char/ges_robot_dance.webp"
+  },
+  "ges_robot_point": {
+   "src": "gfx/char/ges_robot_point.webp"
+  },
   "idle_lizard": {
    "src": "gfx/char/idle_lizard.webp"
   },
   "walk_lizard": {
    "src": "gfx/char/walk_lizard.webp",
+   "frameW": 256,
+   "frameH": 384,
+   "frames": 6
+  },
+  "idle_lizard_side": {
+   "src": "gfx/char/idle_lizard_side.webp"
+  },
+  "walk_lizard_side": {
+   "src": "gfx/char/walk_lizard_side.webp",
+   "frameW": 256,
+   "frameH": 384,
+   "frames": 6
+  },
+  "idle_lizard_back": {
+   "src": "gfx/char/idle_lizard_back.webp"
+  },
+  "walk_lizard_back": {
+   "src": "gfx/char/walk_lizard_back.webp",
    "frameW": 256,
    "frameH": 384,
    "frames": 6
@@ -92,11 +200,41 @@
   "emo_lizard_shy": {
    "src": "gfx/char/emo_lizard_shy.webp"
   },
+  "ges_lizard_wave": {
+   "src": "gfx/char/ges_lizard_wave.webp"
+  },
+  "ges_lizard_bow": {
+   "src": "gfx/char/ges_lizard_bow.webp"
+  },
+  "ges_lizard_dance": {
+   "src": "gfx/char/ges_lizard_dance.webp"
+  },
+  "ges_lizard_point": {
+   "src": "gfx/char/ges_lizard_point.webp"
+  },
   "idle_cyborg": {
    "src": "gfx/char/idle_cyborg.webp"
   },
   "walk_cyborg": {
    "src": "gfx/char/walk_cyborg.webp",
+   "frameW": 256,
+   "frameH": 384,
+   "frames": 6
+  },
+  "idle_cyborg_side": {
+   "src": "gfx/char/idle_cyborg_side.webp"
+  },
+  "walk_cyborg_side": {
+   "src": "gfx/char/walk_cyborg_side.webp",
+   "frameW": 256,
+   "frameH": 384,
+   "frames": 6
+  },
+  "idle_cyborg_back": {
+   "src": "gfx/char/idle_cyborg_back.webp"
+  },
+  "walk_cyborg_back": {
+   "src": "gfx/char/walk_cyborg_back.webp",
    "frameW": 256,
    "frameH": 384,
    "frames": 6
@@ -109,6 +247,81 @@
   },
   "emo_cyborg_shy": {
    "src": "gfx/char/emo_cyborg_shy.webp"
+  },
+  "ges_cyborg_wave": {
+   "src": "gfx/char/ges_cyborg_wave.webp"
+  },
+  "ges_cyborg_bow": {
+   "src": "gfx/char/ges_cyborg_bow.webp"
+  },
+  "ges_cyborg_dance": {
+   "src": "gfx/char/ges_cyborg_dance.webp"
+  },
+  "ges_cyborg_point": {
+   "src": "gfx/char/ges_cyborg_point.webp"
+  },
+  "obj_terminal_shop": {
+   "src": "gfx/obj/terminal_shop.webp",
+   "w": 370,
+   "h": 497,
+   "anchor": "feet"
+  },
+  "obj_terminal_reactor": {
+   "src": "gfx/obj/terminal_reactor.webp",
+   "w": 428,
+   "h": 473,
+   "anchor": "feet"
+  },
+  "obj_door_closed": {
+   "src": "gfx/obj/door_closed.webp",
+   "w": 464,
+   "h": 507,
+   "anchor": "feet"
+  },
+  "obj_door_open": {
+   "src": "gfx/obj/door_open.webp",
+   "w": 464,
+   "h": 507,
+   "anchor": "feet"
+  },
+  "obj_arrow_left": {
+   "src": "gfx/obj/arrow_left.webp",
+   "w": 235,
+   "h": 256,
+   "anchor": "feet"
+  },
+  "obj_arrow_right": {
+   "src": "gfx/obj/arrow_right.webp",
+   "w": 235,
+   "h": 256,
+   "anchor": "feet"
+  },
+  "obj_arrow_up": {
+   "src": "gfx/obj/arrow_up.webp",
+   "w": 235,
+   "h": 256,
+   "anchor": "feet"
+  },
+  "obj_arrow_down": {
+   "src": "gfx/obj/arrow_down.webp",
+   "w": 235,
+   "h": 256,
+   "anchor": "feet"
+  },
+  "cos_helmet": {
+   "src": "gfx/cos/helmet.webp",
+   "w": 400,
+   "h": 405
+  },
+  "cos_visor": {
+   "src": "gfx/cos/visor.webp",
+   "w": 400,
+   "h": 154
+  },
+  "cos_star": {
+   "src": "gfx/cos/star.webp",
+   "w": 400,
+   "h": 390
   },
   "joystick_base": {
    "src": "gfx/ui/joystick_base.webp"
@@ -152,5 +365,6 @@
   "icon_gesture_dance": {
    "src": "gfx/icons/gesture_dance.webp"
   }
- }
+ },
+ "cosmetics": "gfx/cosmetics_anchors.json"
 }
