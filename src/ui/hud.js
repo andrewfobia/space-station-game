@@ -11,7 +11,15 @@ export class Hud {
     this.credits.textContent = save.credits; save.on('change', update);
     $('btnChat').addEventListener('click', handlers.onChat);
     $('btnMenu').addEventListener('click', handlers.onMenu);
+    this.emoteBar = $('emoteBar'); this.sceneName = $('sceneName');
+    $('btnEmote').addEventListener('click', () => { this.emoteBar.hidden = !this.emoteBar.hidden; $('btnEmote').classList.toggle('active', !this.emoteBar.hidden); handlers.onEmoteToggle?.(!this.emoteBar.hidden); });
+    this.emoteBar.addEventListener('click', (e) => { const b = e.target.closest('[data-emote]'); if (b) { handlers.onEmote(b.dataset.emote); this.emoteBar.hidden = true; $('btnEmote').classList.remove('active'); } });
     this.btnUse.addEventListener('click', handlers.onUse);
+  }
+  /** Название сцены при входе. */
+  showScene(name) {
+    this.sceneName.textContent = name; this.sceneName.classList.add('show');
+    clearTimeout(this._sn); this._sn = setTimeout(() => this.sceneName.classList.remove('show'), 2200);
   }
   /** Показать/скрыть «Использовать» у терминала. */
   setUse(terminal) {

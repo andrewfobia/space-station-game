@@ -1,4 +1,6 @@
 // Модальные окна поверх игры (магазин, мини-игра, меню). Одновременно открыто одно.
+import { audio } from '../core/audio.js';
+
 export class Modal {
   current = null;
   onChange = null;
@@ -19,6 +21,7 @@ export class Modal {
     const handle = { body, titleEl: h, close: () => this.close() };
     this.current = { back, onClose, handle };
     x.addEventListener('click', () => this.close());
+    audio.open();
     this.onChange?.(true);
     return handle;
   }
@@ -26,6 +29,7 @@ export class Modal {
     const c = this.current; if (!c) return;
     this.current = null;
     c.back.remove();
+    audio.close();
     try { c.onClose?.(); } catch (e) { console.error(e); }
     this.onChange?.(false);
   }
