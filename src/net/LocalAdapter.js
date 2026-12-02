@@ -26,30 +26,35 @@ export class LocalAdapter extends NetworkAdapter {
   }
   update(dt) {
     for (const b of this.bots) {
-      const said = b.update(dt);
-      if (said) this.emit('chat', { id: b.id, name: b.name, text: said, time: Date.now() });
+      const ev = b.update(dt);
+      if (ev.say) this.emit('chat', { id: b.id, name: b.name, scene: b.scene, text: ev.say, time: Date.now() });
+      if (ev.emote) this.emit('emote', { id: b.id, emote: ev.emote });
+      if (ev.moved) this.emit('state', { id: b.id, scene: b.scene, x: b.x, y: b.y, face: b.face, moving: false, snap: true });
     }
     this.accum += dt;
     if (this.accum >= 0.1) { // «сетевая» частота 10 Гц
       this.accum = 0;
-      for (const b of this.bots) this.emit('state', { id: b.id, x: b.x, y: b.y, dir: b.dir, moving: b.moving });
+      for (const b of this.bots) this.emit('state', { id: b.id, scene: b.scene, x: b.x, y: b.y, face: b.face, moving: b.moving });
     }
     for (const p of this.pending) p.t -= dt;
     const due = this.pending.filter((p) => p.t <= 0);
     this.pending = this.pending.filter((p) => p.t > 0);
     due.forEach((p) => p.fn());
   }
-  sendState() { /* локально некому слать */ }
+  sendState(st) { this.self = st; /* локально некому слать; запоминаем сцену игрока для ответов ботов */ }
+  sendEmote() {}
   sendAppearance(info) { Object.assign(this.profile, info); }
   sendChat(text) {
-    this.emit('chat', { id: this.selfId, name: this.profile.name, text, time: Date.now() });
+    const scene = this.self?.scene;
+    this.emit('chat', { id: this.selfId, name: this.profile.name, scene, text, time: Date.now() });
     // иногда боты отвечают игроку
     const { chat } = this.o;
-    if (this.bots.length && Math.random() < 0.7) {
-      const bot = pick(this.bots);
+    const near = this.bots.filter((b) => b.scene === scene);
+    if (near.length && Math.random() < 0.7) {
+      const bot = pick(near);
       const greet = /прив|здаров|хай|hello|hi\b/i.test(text);
       const reply = pick(greet ? chat.greetings : chat.replies);
-      this.pending.push({ t: 1.2 + Math.random() * 2, fn: () => this.emit('chat', { id: bot.id, name: bot.name, text: reply, time: Date.now() }) });
+      this.pending.push({ t: 1.2 + Math.random() * 2, fn: () => this.emit('chat', { id: bot.id, name: bot.name, scene: bot.scene, text: reply, time: Date.now() }) });
     }
   }
 }

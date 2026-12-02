@@ -1,47 +1,54 @@
-// Боты: бродят по станции (путь BFS), иногда пишут в чат. Живут внутри LocalAdapter.
+// Боты: бродят по сценам станции (ходят к терминалам и через двери), иногда пишут в чат. Живут внутри LocalAdapter.
 import { rand, pick } from '../core/util.js';
 
 export class Bot {
   constructor(id, name, race, equipped, station, chat) {
     this.id = id; this.name = name; this.race = race; this.equipped = equipped;
     this.station = station; this.chat = chat;
-    const p = station.randomPoint(Math.random, 12);
-    // стартуем рядом с хабом, чтобы игрок сразу увидел ботов
-    const hub = station.modules[0].px;
-    this.x = hub.x + hub.w * rand(0.2, 0.8); this.y = hub.y + hub.h * rand(0.2, 0.8);
-    if (station.blocked(this.x, this.y, 12)) { this.x = p.x; this.y = p.y; }
-    this.dir = 'down'; this.moving = false; this.speed = rand(55, 85);
-    this.path = []; this.idle = rand(0.2, 2); this.chatT = rand(3, 9);
+    // половина ботов стартует в атриуме (чтобы игрок сразу кого-то увидел), остальные — по другим сценам
+    const ids = [...station.scenes.keys()];
+    this.scene = Math.random() < 0.6 ? 'atrium' : pick(ids);
+    const sc = station.scene(this.scene);
+    [this.x, this.y] = station.randomPoint(sc);
+    this.face = 1; this.moving = false; this.speed = rand(0.7, 1);
+    this.path = []; this.idle = rand(0.2, 2); this.chatT = rand(3, 9); this.goalExit = null; this.emoteT = rand(12, 30);
   }
-  /** Возвращает фразу, если бот решил заговорить. */
+  /** Возвращает { say, emote, moved: scene } события за кадр. */
   update(dt) {
-    let said = null;
-    this.chatT -= dt;
+    const out = {}, st = this.station, sc = st.scene(this.scene);
+    this.chatT -= dt; this.emoteT -= dt;
     if (this.chatT <= 0) {
       this.chatT = rand(10, 28);
-      const room = this.station.moduleAt(this.x, this.y)?.type;
-      const pool = [...this.chat.generic, ...(this.chat[room] || []), ...(this.chat[room] || [])];
-      said = pick(pool);
+      const pool = [...this.chat.generic, ...(this.chat[sc.type] || []), ...(this.chat[sc.type] || [])];
+      out.say = pick(pool);
     }
+    if (this.emoteT <= 0) { this.emoteT = rand(15, 40); out.emote = pick(['wave', 'bow', 'point', 'dance']); }
     if (this.path.length === 0) {
-      this.moving = false;
-      this.idle -= dt;
+      if (this.goalExit) { // дошли до двери — переходим в соседнюю сцену
+        const e = this.goalExit; this.goalExit = null;
+        this.scene = e.to; this.x = e.at[0]; this.y = e.at[1]; this.moving = false; this.idle = rand(0.5, 2);
+        out.moved = true; return out;
+      }
+      this.moving = false; this.idle -= dt;
       if (this.idle <= 0) {
-        const t = Math.random() < 0.5 && this.station.terminals.length
-          ? pick(this.station.terminals) : null;
-        const goal = t ? { x: t.px + rand(-28, 28), y: t.py + rand(14, 36) } : this.station.randomPoint(Math.random, 12);
-        this.path = this.station.findPath(this.x, this.y, goal.x, goal.y, 11);
+        const r = Math.random();
+        let goal;
+        if (r < 0.2 && sc.exits.length) { const e = pick(sc.exits); this.goalExit = e; const [cx, cy] = st.exitCenter(e); goal = [cx, cy]; }
+        else if (r < 0.55 && sc.terminals.length) { const t = pick(sc.terminals); goal = [t.x + rand(-40, 40), t.y + rand(25, 55)]; }
+        else goal = st.randomPoint(sc);
+        this.path = st.findPath(sc, this.x, this.y, goal[0], goal[1]);
+        if (!this.path.length) this.goalExit = null;
         this.idle = rand(1, 5);
       }
-      return said;
+      return out;
     }
-    const tgt = this.path[0];
-    const dx = tgt.x - this.x, dy = tgt.y - this.y, d = Math.hypot(dx, dy), step = this.speed * dt;
+    const tgt = this.path[0], dx = tgt.x - this.x, dy = tgt.y - this.y, d = Math.hypot(dx, dy);
+    const step = 120 * this.speed * st.depth(sc, this.y) * dt;
     if (d <= step) { this.x = tgt.x; this.y = tgt.y; this.path.shift(); }
-    else { this.x += (dx / d) * step; this.y += (dy / d) * step; }
+    else { this.x += (dx / d) * step; this.y += (dy / d) * step * 0.6; }
     this.moving = true;
-    this.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
-    return said;
+    if (Math.abs(dx) > 1) this.face = dx > 0 ? 1 : -1;
+    return out;
   }
-  snapshot() { return { id: this.id, name: this.name, race: this.race, x: this.x, y: this.y, dir: this.dir, equipped: this.equipped }; }
+  snapshot() { return { id: this.id, name: this.name, race: this.race, scene: this.scene, x: this.x, y: this.y, face: this.face, equipped: this.equipped }; }
 }
